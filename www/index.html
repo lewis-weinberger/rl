@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta content="text/html;charset=utf-8" http-equiv="Content-Type"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0,
+          mininimum-scale=1.0, maximum-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <script src="swipl-bundle.js"></script>
+    <script src="game_web.pl" type="text/prolog"></script>
+    <script>
+      // Asynchronously receive keyboard input
+      function readKey() {
+        return new Promise(event => {
+          document.addEventListener('keydown', event, {once: true});
+        });
+      }
+
+      // Load Prolog WASM module and run game
+      let Prolog;
+      SWIPL({ arguments: ["-q"] }).then((module) => {
+        Prolog = module.prolog;
+        console.log("SWIPL WASM module loaded...");
+
+        Prolog.consult("game_web.pl").then(() => {
+          console.log("Prolog sources consulted...");
+          Prolog.forEach("main").then(() => console.log("Game finished!"));
+        });
+      });
+    </script>
+  </body>
+</html>
