@@ -1,7 +1,7 @@
 %% game_web.pl
 %
 %TODO
-:- module(game, [main/0]).
+:- module(game_web, [main/0]).
 :- use_module(library(wasm)).
 
 main :-
@@ -9,13 +9,14 @@ main :-
   game_loop(State).
 
 %TODO
-initial_state([]).
+initial_state(["Loading..."]).
 
 %% game_loop(+State)
 %
 %TODO
 game_loop(State) :-
   repeat,
+  render(State),
   read_keypress(K),
   handle_input(K, State, NewState),
   game_loop(NewState).
@@ -27,13 +28,19 @@ game_loop(State) :-
 read_keypress(Key) :-
   Promise := readKey(),
   await(Promise, Keydown),
-  Key := Keydown.key.
+  Key := Keydown.key.toLowerCase().
 
 %% handle_input(+Key, +State, -NewState)
 %
 %TODO
-handle_input(a, State, NewState) :-
-  NewState = State,
-  _ := console.log("Key pressed: a").
-handle_input(_, State, NewState) :-
-  NewState = State.
+handle_input(Key, _, NewState) :-
+  _ := console.log(#Key),
+  NewState = [Key].
+
+%% render(+State)
+%
+%TODO
+render(State) :-
+  member(X, State),
+  Pre := document.getElementById("game"),
+  Pre.innerHTML := #X.
