@@ -3,13 +3,12 @@
 %TODO
 :- module(game_web, [main/0]).
 :- use_module(library(wasm)).
+:- use_module(game_state).
+:- use_module(user_input).
 
 main :-
   initial_state(State),
   game_loop(State).
-
-%TODO
-initial_state(["Loading..."]).
 
 %% game_loop(+State)
 %
@@ -28,14 +27,8 @@ game_loop(State) :-
 read_keypress(Key) :-
   Promise := readKey(),
   await(Promise, Keydown),
-  Key := Keydown.key.toLowerCase().
-
-%% handle_input(+Key, +State, -NewState)
-%
-%TODO
-handle_input(Key, _, NewState) :-
-  _ := console.log(#Key),
-  NewState = [Key].
+  Key := Keydown.key.toLowerCase(),
+  _ := console.log(#Key).
 
 %% render(+State)
 %

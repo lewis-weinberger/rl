@@ -2,7 +2,7 @@
 # Helper script to coordinate packaging
 
 usage() {
-    echo "Usage: $0 <bundle|run|nuke>"
+    echo "Usage: $0 <bundle|run|test|nuke>"
     exit 1
 }
 
@@ -35,6 +35,11 @@ case "$1" in
         # Host local web server to test outputs 
         echo "[build.sh] Hosting outputs locally on http://0.0.0.0:8080"
         npm run serve
+        ;;
+    test)
+        # Use the cli version to test
+        echo "[build.sh] Running CLI version"
+        swipl -g main src/game_cli.pl
         ;;
     nuke)
         # Remove bundled outputs
