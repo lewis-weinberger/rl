@@ -13,7 +13,9 @@ main :-
 %% game_loop(+State)
 %
 %TODO
-game_loop(["quit"]) :-
+game_loop(State) :-
+  get_last_command(State, C),
+  C = "quit",
   halt.
 game_loop(State) :-
   repeat,
@@ -33,5 +35,5 @@ read_keypress(Key) :-
 %
 %TODO
 render(State) :-
-  member(X, State),
-  writeln(X).
+  view_map(State, X),
+  write(X).

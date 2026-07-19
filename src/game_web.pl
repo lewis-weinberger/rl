@@ -34,6 +34,6 @@ read_keypress(Key) :-
 %
 %TODO
 render(State) :-
-  member(X, State),
+  view_map(State, X),
   Pre := document.getElementById("game"),
   Pre.innerHTML := #X.
