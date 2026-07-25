@@ -1,7 +1,7 @@
-%% game_state.pl
+%% state.pl
 %
 %TODO
-:- module(game_state, [
+:- module(state, [
   initial_state/1,
   view_map/2,
   set_last_command/3,

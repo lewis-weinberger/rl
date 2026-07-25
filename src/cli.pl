@@ -1,9 +1,9 @@
-%% game_cli.pl
+%% cli.pl
 %
 %TODO
-:- module(game_cli, [main/0]).
+:- module(cli, [main/0]).
 :- use_module(library(readutil)).
-:- use_module(game_state).
+:- use_module(state).
 :- use_module(user_input).
 
 main :-

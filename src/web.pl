@@ -1,9 +1,9 @@
-%% game_web.pl
+%% web.pl
 %
 %TODO
-:- module(game_web, [main/0]).
+:- module(web, [main/0]).
 :- use_module(library(wasm)).
-:- use_module(game_state).
+:- use_module(state).
 :- use_module(user_input).
 
 main :-

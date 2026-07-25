@@ -39,7 +39,7 @@ case "$1" in
     test)
         # Use the cli version to test
         echo "[build.sh] Running CLI version"
-        swipl -g main src/game_cli.pl
+        swipl -g main src/cli.pl
         ;;
     nuke)
         # Remove bundled outputs

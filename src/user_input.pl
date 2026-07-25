@@ -2,7 +2,7 @@
 %
 %TODO
 :- module(user_input, [handle_input/3]).
-:- use_module(game_state).
+:- use_module(state).
 
 %% handle_input(+Key, +State, -NewState)
 %

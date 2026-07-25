@@ -9,7 +9,6 @@
   <body>
     <pre id="game"></pre>
     <script src="swipl-bundle.js"></script>
-    <script src="game_web.pl" type="text/prolog"></script>
     <script>
       // Asynchronously receive keyboard input
       function readKey() {
@@ -24,7 +23,7 @@
         Prolog = module.prolog;
         console.log("SWIPL WASM module loaded...");
 
-        Prolog.consult("game_web.pl").then(() => {
+        Prolog.consult("web.pl").then(() => {
           console.log("Prolog sources consulted...");
           Prolog.forEach("main").then(() => console.log("Game finished!"));
         });
