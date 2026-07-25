@@ -28,7 +28,7 @@ game_loop(State) :-
 %
 %TODO
 read_keypress(Key) :-
-  write("> "),
+  write("\n> "),
   read_line_to_string(user_input, Key).
 
 %% render(+State)
