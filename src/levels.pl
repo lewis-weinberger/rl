@@ -1,9 +1,12 @@
 %% levels.pl
 %
 %TODO
-:- module(levels, [level/2, at_map/4, tile_code/2]).
+:- module(levels, [level/2, at_map/4, tile_code/2, accessible/1]).
 :- use_module(library(assoc)).
 
+%% level(+N, -Map)
+%
+% Query the Map for the Nth level.
 level(1, Map) :-
   generate_map(Map).
 
@@ -29,9 +32,18 @@ generate_map(Map) :-
 at_map(Map, X, Y, Tile) :-
   (get_assoc(X-Y, Map, Tile) -> true ; Tile = empty).
 
+%% tile_code(+Tile, -Code)
+%
+% Query character code for a given game tile.
 tile_code(empty, 32).   % space
 tile_code(wall, 35).    % #
 tile_code(floor, 183).  % .
 tile_code(player, 64).  % @
 tile_code(hostile, 72). % H
 tile_code(item, 126).   % ~
+tile_code(_, 63).       % ?
+
+%% accessible(+Tile)
+%
+% Succeeds if Tile is accessible to the player.
+accessible(floor).

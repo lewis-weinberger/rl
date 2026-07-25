@@ -5,13 +5,20 @@
   initial_state/1,
   view_map/2,
   set_last_command/3,
-  get_last_command/2
+  get_last_command/2,
+  set_player_xy/4,
+  get_player_xy/3,
+  can_move/3
 ]).
+:- use_module(library(clpfd)).
 :- use_module(levels).
 :- use_module(entities).
 :- use_module(player).
 
-initial_state(state("", Player, Map, Entities)) :-
+%% initial_state(-State)
+%
+% Generate the initial game state
+initial_state(state(null, Player, Map, Entities)) :-
   level(1, Map),
   spawn_player(Map, Player),
   spawn_entities(Map, Entities).
@@ -58,15 +65,23 @@ at(state(_, _, _, Entities), X, Y, C) :-
 at(state(_, _, Map, _), X, Y, C) :-
   at_map(Map, X, Y, C).
 
-%% player_x(+State, -X)
+%% can_move(+State, +X, +Y)
 %
-% Current x coordinate of player
-player_x(state(_, player(X, _), _, _), X).
+% Check if the player can move to coordinates X, Y.
+can_move(State, X, Y) :-
+  State = state(_, player(X0, Y0), _, _),
+  adjacent(X0, Y0, X, Y, 1),
+  at(State, X, Y, C),
+  accessible(C).
 
-%% player_y(+State, -Y)
+%% adjacent(X0, Y0, X, Y, D)
 %
-% Current y coordinate of player
-player_y(state(_, player(_, Y), _, _), Y).
+% Determine if a player is adjacent to a coordinate.
+adjacent(X0, Y0, X, Y, D) :-
+  X #=< X0 + D,
+  X #>= X0 - D,
+  Y #=< Y0 + D,
+  Y #>= Y0 - D.
 
 %% set_last_command(+State, +Command, -NewState)
 %
@@ -77,3 +92,13 @@ set_last_command(state(_, P, M, E), C, state(C, P, M, E)).
 %
 % Retrieve last command
 get_last_command(state(C, _, _, _), C).
+
+%% set_player_xy(+State, +X, +Y, -NewState)
+%
+% Set coordinates of player
+set_player_xy(state(C, _, M, E), X, Y, state(C, player(X, Y), M, E)).
+
+%% get_player_xy(+State, -X, -Y)
+%
+% Current y coordinate of player
+get_player_xy(state(_, player(X, Y), _, _), X, Y).
