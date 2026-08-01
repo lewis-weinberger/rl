@@ -61,9 +61,9 @@ view_codes(State, X0, X1, Y0, Y1, X, Y, A-C) :-
 % Query if anything is at coordinate X, Y
 at(state(_, player(PX, PY), _, _), PX, PY, player).
 at(state(_, _, _, Entities), X, Y, C) :-
-  at_entity(Entities, X, Y, C).
+  entity_at(Entities, X, Y, C).
 at(state(_, _, Map, _), X, Y, C) :-
-  at_map(Map, X, Y, C).
+  terrain_at(Map, X, Y, C).
 
 %% can_move(+State, +X, +Y)
 %
@@ -71,8 +71,10 @@ at(state(_, _, Map, _), X, Y, C) :-
 can_move(State, X, Y) :-
   State = state(_, player(X0, Y0), _, _),
   adjacent(X0, Y0, X, Y, 1),
-  at(State, X, Y, C),
-  accessible(C).
+  \+ (
+    at(State, X, Y, C),
+    blocks(C)
+  ).
 
 %% adjacent(X0, Y0, X, Y, D)
 %
