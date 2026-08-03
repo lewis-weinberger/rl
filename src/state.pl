@@ -8,8 +8,9 @@
   view_status/2,
   set_last_command/3,
   get_last_command/2,
-  set_player_xy/4,
-  get_player_xy/3,
+  set_player/3,
+  get_player/2,
+  get_xy/3,
   can_move/3
 ]).
 :- use_module(library(clpfd)).
@@ -49,7 +50,7 @@ view_status(_, String) :-
 %   - 1 line blank
 %   - 2 lines reserved for status
 view_map(State, String) :-
-  State = state(_, player(PX, PY), _, _),
+  get_xy(State, PX, PY),
   X0 is PX - 40,
   X1 is PX + 39,
   Y0 is PY - 9,
@@ -81,7 +82,8 @@ view_codes(State, X0, X1, Y0, Y1, X, Y, A-C) :-
 %% at(+State, +X, +Y, -C)
 %
 % Query if anything is at coordinate X, Y
-at(state(_, player(PX, PY), _, _), PX, PY, player).
+at(State, PX, PY, player) :-
+  get_xy(State, PX, PY).
 at(state(_, _, _, Entities), X, Y, C) :-
   entity_at(Entities, X, Y, C).
 at(state(_, _, Map, _), X, Y, C) :-
@@ -91,7 +93,7 @@ at(state(_, _, Map, _), X, Y, C) :-
 %
 % Check if the player can move to coordinates X, Y.
 can_move(State, X, Y) :-
-  State = state(_, player(X0, Y0), _, _),
+  get_xy(State, X0, Y0),
   adjacent(X0, Y0, X, Y, 1),
   \+ (
     at(State, X, Y, C),
@@ -117,12 +119,19 @@ set_last_command(state(_, P, M, E), C, state(C, P, M, E)).
 % Retrieve last command
 get_last_command(state(C, _, _, _), C).
 
-%% set_player_xy(+State, +X, +Y, -NewState)
+%% set_player(+State, +Player, -NewState)
 %
-% Set coordinates of player
-set_player_xy(state(C, _, M, E), X, Y, state(C, player(X, Y), M, E)).
+% Update player
+set_player(state(C, _, M, E), P, state(C, P, M, E)).
 
-%% get_player_xy(+State, -X, -Y)
+%% get_player(+State, -Player)
 %
-% Current y coordinate of player
-get_player_xy(state(_, player(X, Y), _, _), X, Y).
+% Current player state
+get_player(state(_, P, _, _), P).
+
+%% get_xy(+State, -X, Y)
+%
+% Get current player coordinates
+get_xy(State, X, Y) :-
+  get_player(State, Player),
+  get_player_xy(Player, X, Y).
