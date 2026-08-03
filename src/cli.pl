@@ -34,5 +34,9 @@ read_keypress(Key) :-
 %
 %TODO
 render(State) :-
-  view_map(State, X),
-  write(X).
+  view_message(State, X),
+  write(X),
+  view_map(State, Y),
+  write(Y),
+  view_status(State, Z),
+  write(Z).

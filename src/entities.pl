@@ -10,7 +10,7 @@
 % Randomly generate non-player Entities within Map.
 spawn_entities(_, Entities) :-
   %TODO randomly generate
-  list_to_assoc([3-4-hostile, 4-2-item], Entities).
+  list_to_assoc([3-4-hostile, 4-2-potion], Entities).
 
 %% entity_at(+Entities, +X, +Y, -Entity)
 %

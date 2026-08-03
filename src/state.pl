@@ -3,7 +3,9 @@
 %TODO
 :- module(state, [
   initial_state/1,
+  view_message/2,
   view_map/2,
+  view_status/2,
   set_last_command/3,
   get_last_command/2,
   set_player_xy/4,
@@ -23,15 +25,35 @@ initial_state(state(null, Player, Map, Entities)) :-
   spawn_player(Map, Player),
   spawn_entities(Map, Entities).
 
+%% view_message(+State, -String)
+%
+% Query latest message
+view_message(_, String) :-
+  %TODO
+  String = "Messages will go here...\n\n".
+
+%% view_status(+State, -String)
+%
+% Query latest player status
+view_status(_, String) :-
+  %TODO
+  String = "\n\nStatus will\ngo here...\n".
+
 %% view_map(+State, -String)
 %
-% Query map cells within 80x25 viewport
+% Query map cells within viewport
+% Assumes 80x25 screen:
+%   - 1 line reserved for message
+%   - 1 line blank
+%   - 20 lines reserved for map
+%   - 1 line blank
+%   - 2 lines reserved for status
 view_map(State, String) :-
   State = state(_, player(PX, PY), _, _),
   X0 is PX - 40,
   X1 is PX + 39,
-  Y0 is PY - 12,
-  Y1 is PY + 12,
+  Y0 is PY - 9,
+  Y1 is PY + 10,
   view_codes(State, X0, X1, Y0, Y1, X0, Y0, Codes-[]),
   string_codes(String, Codes).
 

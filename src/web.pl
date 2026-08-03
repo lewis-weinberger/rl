@@ -1,6 +1,7 @@
 %% web.pl
 %
-%TODO
+% The web version of rl uses the WASM build of SWI-Prolog
+% to run the game in the browser.
 :- module(web, [main/0]).
 :- use_module(library(wasm)).
 :- use_module(state).
@@ -12,7 +13,7 @@ main :-
 
 %% game_loop(+State)
 %
-%TODO
+% Loop to take user input, update game state and render
 game_loop(State) :-
   repeat,
   render(State),
@@ -32,8 +33,11 @@ read_keypress(Key) :-
 
 %% render(+State)
 %
-%TODO
+% Render the current frame of game output into
+% a <pre> element in the web page (see index.html)
 render(State) :-
-  view_map(State, X),
+  view_message(State, X),
+  view_map(State, Y),
+  view_status(State, Z),
   Pre := document.getElementById("game"),
-  Pre.innerHTML := #X.
+  Pre.innerHTML := #X + #Y + #Z.

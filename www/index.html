@@ -25,7 +25,7 @@
 
         Prolog.consult("web.pl").then(() => {
           console.log("Prolog sources consulted...");
-          Prolog.forEach("main").then(() => console.log("Game finished!"));
+          Prolog.forEach("main").then(x => console.log("Game finished!", x));
         });
       });
     </script>
