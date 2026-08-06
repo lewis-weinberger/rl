@@ -11,6 +11,7 @@
   set_player/3,
   get_player/2,
   get_xy/3,
+  set_xy/4,
   can_move/3
 ]).
 :- use_module(library(clpfd)).
@@ -129,9 +130,17 @@ set_player(state(C, _, M, E), P, state(C, P, M, E)).
 % Current player state
 get_player(state(_, P, _, _), P).
 
-%% get_xy(+State, -X, Y)
+%% get_xy(+State, -X, -Y)
 %
-% Get current player coordinates
+% Get current player coordinates.
 get_xy(State, X, Y) :-
   get_player(State, Player),
   get_player_xy(Player, X, Y).
+
+%% set_xy(+State, +X, +Y, -NewState)
+%
+% Set current player coordinates.
+set_xy(State, X, Y, NewState) :-
+  get_player(State, Player),
+  set_player_xy(Player, X, Y, NewPlayer),
+  set_player(State, NewPlayer, NewState).
