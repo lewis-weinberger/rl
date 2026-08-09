@@ -15,7 +15,6 @@ main :-
 %
 % Loop to take user input, update game state and render
 game_loop(State) :-
-  repeat,
   render(State),
   read_keypress(K),
   handle_input(K, State, NewState),

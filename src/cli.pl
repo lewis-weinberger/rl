@@ -1,6 +1,7 @@
 %% cli.pl
 %
-%TODO
+% This module is intended for debugging at the command line
+% rather than as a full-fledged terminal version.
 :- module(cli, [main/0]).
 :- use_module(state).
 :- use_module(user_input).
@@ -14,10 +15,11 @@ main :-
 %TODO
 game_loop(State) :-
   get_last_command(State, C),
-  C = quit,
+  C == quit,
   halt.
 game_loop(State) :-
-  repeat,
+  prolog_current_frame(F),
+  format(user_error, "frame ~d~n", F), % check that TCO is working
   render(State),
   read_keypress(K),
   handle_input(K, State, NewState),
