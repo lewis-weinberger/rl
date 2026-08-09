@@ -38,9 +38,10 @@ view_message(state(_, M, _, _, _), S) :-
 %% view_status(+State, -String)
 %
 % Query latest player status
-view_status(_, String) :-
-  %TODO
-  String = "\n\nStatus will\ngo here...\n".
+view_status(State, S) :-
+  get_player(State, Player),
+  get_info(Player, Info),
+  format(string(S), "\n\n~s\n", Info).
 
 %% view_map(+State, -String)
 %

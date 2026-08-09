@@ -11,7 +11,8 @@
   set_player_xy/4,
   get_player_xy/3,
   pick_up/3,
-  drop/3
+  drop/3,
+  get_info/2
 ]).
 :- use_module(library(lists)).
 :- use_module(levels).
@@ -48,3 +49,27 @@ pick_up(player(X, Y, S, A, I), Item, player(X, Y, S, A, II)) :-
 % Drop an item to the player's inventory
 drop(player(X, Y, S, A, I), Item, player(X, Y, S, A, II)) :-
   delete(I, Item, II).
+
+%% get_info(+Player, -String)
+%
+% Get Player information as a String
+get_info(player(_, _, Status, Ability, Inventory), String) :-
+  length(Inventory, L),
+  status_string(Status, X),
+  ability_string(Ability, Y),
+  format(string(String), "~s, Inv: ~d~n~s", [X, L, Y]).
+
+%% status_string(+Player, -String)
+%
+% Get Player status information as a String
+status_string(status(Hp, Mp, Xp), String) :-
+  Lv is Xp div 1000,
+  format(string(String), "HP: ~d, MP: ~d, Lv: ~d (~d XP)", [Hp, Mp, Lv, Xp]).
+
+%% ability_string(+Player, -String)
+%
+% Get Player ability information as a String
+ability_string(ability(Str, Dex, Con, Int, Wis, Char), String) :-
+  format(string(String),
+         "STR: ~d, DEX: ~d, CON: ~d, INT: ~d, WIS: ~d, CHAR: ~d",
+         [Str, Dex, Con, Int, Wis, Char]).
