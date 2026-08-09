@@ -8,4 +8,7 @@ pre {
   width: 80ch;
   height: 25lh;
   overflow: auto;
+  background: radial-gradient(#0A210D, black);
+  color: #4AF262;
+  text-shadow: 0 0 0.4ch #C8C8C8;
 }
