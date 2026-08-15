@@ -3,6 +3,7 @@
 % This module is intended for debugging at the command line
 % rather than as a full-fledged terminal version.
 :- module(cli, [main/0]).
+:- use_module(library(readutil)).
 :- use_module(state).
 :- use_module(user_input).
 
@@ -15,7 +16,7 @@ main :-
 %TODO
 game_loop(State) :-
   get_last_command(State, C),
-  C == quit,
+  C == "quit",
   halt.
 game_loop(State) :-
   prolog_current_frame(F),
@@ -30,7 +31,7 @@ game_loop(State) :-
 %TODO
 read_keypress(Key) :-
   write("\n> "),
-  read(Key).
+  read_line_to_string(user_input, Key).
 
 %% render(+State)
 %
