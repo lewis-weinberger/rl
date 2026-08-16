@@ -10,15 +10,19 @@
     <pre id="game"></pre>
     <script src="swipl-bundle.js"></script>
     <script>
-      // Asynchronously receive keyboard input
+      let Prolog;
+
+      // Asynchronously receive keyboard input,
+      // returned as Prolog string
       function readKey() {
-        return new Promise(event => {
-          document.addEventListener('keydown', event, {once: true});
+        return new Promise(resolve => {
+          document.addEventListener('keydown', resolve, {once: true});
+        }).then((keydown) => {
+          return new Prolog.String(keydown.key);
         });
       }
 
       // Load Prolog WASM module and run game
-      let Prolog;
       SWIPL({ arguments: ["-q"] }).then((module) => {
         Prolog = module.prolog;
         console.log("SWIPL WASM module loaded...");

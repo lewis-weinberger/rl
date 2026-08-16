@@ -26,8 +26,7 @@ game_loop(State) :-
 % from the user (see readKey defined in index.html)
 read_keypress(Key) :-
   Promise := readKey(),
-  await(Promise, Keydown),
-  Key := Keydown.key.toLowerCase(),
+  await(Promise, Key),
   _ := console.log(#Key).
 
 %% render(+State)

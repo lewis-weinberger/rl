@@ -63,19 +63,19 @@ move(State, Key, NewState) :-
 %% direction(+Key, +X0, +Y0, -X, -Y)
 %
 % Find adjacent coordinates in Key direction.
-direction("arrowup", X0, Y0, X0, Y) :-
+direction("ArrowUp", X0, Y0, X0, Y) :-
   Y is Y0 - 1.
 direction("k", X0, Y0, X0, Y) :-
   Y is Y0 - 1.
-direction("arrowdown", X0, Y0, X0, Y) :-
+direction("ArrowDown", X0, Y0, X0, Y) :-
   Y is Y0 + 1.
 direction("j", X0, Y0, X0, Y) :-
   Y is Y0 + 1.
-direction("arrowright", X0, Y0, X, Y0) :-
+direction("ArrowRight", X0, Y0, X, Y0) :-
   X is X0 + 1.
 direction("l", X0, Y0, X, Y0) :-
   X is X0 + 1.
-direction("arrowleft", X0, Y0, X, Y0) :-
+direction("ArrowLeft", X0, Y0, X, Y0) :-
   X is X0 - 1.
 direction("h", X0, Y0, X, Y0) :-
   X is X0 - 1.
@@ -185,10 +185,10 @@ todo(State, Key, NewState) :-
 %% dispatch(+Key, -Goal)
 %
 % Map user Key input to the desired Goal.
-dispatch("arrowup", previous).
-dispatch("arrowdown", previous).
-dispatch("arrowright", previous).
-dispatch("arrowleft", previous).
+dispatch("ArrowUp", previous).
+dispatch("ArrowDown", previous).
+dispatch("ArrowRight", previous).
+dispatch("ArrowLeft", previous).
 dispatch("h", previous).
 dispatch("j", previous).
 dispatch("k", previous).
@@ -206,6 +206,6 @@ dispatch("t", nowt).
 dispatch(">", down).
 dispatch("<", up).
 dispatch(".", rest).
-dispatch("escape", cancel).
+dispatch("Escape", cancel).
 dispatch("T", unequip).
 dispatch(" ", more).
