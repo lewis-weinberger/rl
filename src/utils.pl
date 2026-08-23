@@ -35,16 +35,14 @@ at(State, X, Y, C) :-
 can_move(State, X, Y) :-
   get_xy(State, X0, Y0),
   adjacent(X0, Y0, X, Y, 1),
-  \+ (
-    at(State, X, Y, C),
-    blocks(C)
-  ).
+  at(State, X, Y, C),
+  \+ blocks(C).
 
-%% can_move_t(State, X, Y, Cond)
+%% can_move_t(State, X, Y, T)
 %
-% Reified can_move
-can_move_t(State, X, Y, Cond) :-
-  (can_move(State, X, Y) -> Cond = true; Cond = false).
+% Reified can_move/3
+can_move_t(State, X, Y, T) :-
+  (can_move(State, X, Y) -> T = true; T = false).
 
 %% adjacent(X0, Y0, X, Y, D)
 %

@@ -2,6 +2,8 @@
 %
 % Predicates relating to level generation, rendering
 % maps as strings, etc.
+%
+% The map is stored using an association list with key X-Y and value Tile.
 :- module(levels, [
   level/2,
   map_at/4,
@@ -11,6 +13,7 @@
 ]).
 :- use_module(library(assoc)).
 :- use_module(library(strings)).
+:- use_module(library(reif)).
 
 %% level(+N, -Map)
 %
@@ -58,13 +61,14 @@ mapcodes_to_pairs([H|T], X, Y, A-C) :-
   XX is X + 1,
   mapcodes_to_pairs(T, XX, Y, B-C).
 
-%% map_at(+Map, +X, +Y, -Tile)
+%% map_at(+Map, ?X, ?Y, ?Tile)
 %
-% Query the map at coordinate X, Y
+% Query the map at coordinate X, Y.
 map_at(Map, X, Y, Tile) :-
-  (get_assoc(X-Y, Map, Tile) -> true ; Tile = empty).
+  gen_assoc(X-Y, Map, Tile).
+map_at(_, _, _, empty).
 
-%% tile_code(Tile, Code)
+%% tile_code(?Tile, ?Code)
 %
 % ASCII character code for a given game tile.
 tile_code(empty, 32).      % space
@@ -87,7 +91,7 @@ tile_code(wand, 47).       % /
 tile_code(food, 38).       % &
 tile_code(trap, 94).       % ^
 
-%% blocks(+Tile)
+%% blocks(?Tile)
 %
 % Succeeds if Tile is inaccessible to the player.
 blocks(hostile).
@@ -95,7 +99,7 @@ blocks(empty).
 blocks(vwall).
 blocks(hwall).
 
-%% item(+Tile)
+%% item(?Tile)
 %
 % Succeeds if Tile is an item
 item(gold(_)).

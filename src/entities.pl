@@ -22,8 +22,8 @@ spawn_entities(_, Entities) :-
 entities_set(Entities, X, Y, Entity, NewEntities) :-
   put_assoc(X-Y, Entities, Entity, NewEntities).
 
-%% entities_at(+Entities, +X, +Y, -Entity)
+%% entities_at(+Entities, ?X, ?Y, ?Entity)
 %
 % Query if there is an entity at coordinate X, Y
 entities_at(Entities, X, Y, Entity) :-
-  get_assoc(X-Y, Entities, Entity).
+  gen_assoc(X-Y, Entities, Entity).
