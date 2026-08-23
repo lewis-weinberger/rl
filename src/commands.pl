@@ -52,12 +52,11 @@ direction(left, X0, Y0, X, Y0) :-
 % Move the player.
 do_move(State, X, Y, NewState) :-
   set_xy(State, X, Y, S0),
-  state_set_message(S0, "", NewState).
-  %if_(
-  %  can_pick_up(),
-  %  pick_up(),
-  %  state_set_message(S0, "", NewState).
-  %).
+  if_(
+    can_pick_up_t(S0, X, Y),
+    pick_up(S0, X, Y, NewState),
+    state_set_message(S0, "", NewState)
+  ).
 
 %% fmove(State, Key, NewState)
 %

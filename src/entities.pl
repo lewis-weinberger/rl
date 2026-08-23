@@ -4,6 +4,7 @@
 :- module(entities, [
   spawn_entities/2,
   entities_set/5,
+  entities_remove/5,
   entities_at/4
 ]).
 :- use_module(library(assoc)).
@@ -21,6 +22,12 @@ spawn_entities(_, Entities) :-
 % Update entity at coordinate X, Y
 entities_set(Entities, X, Y, Entity, NewEntities) :-
   put_assoc(X-Y, Entities, Entity, NewEntities).
+
+%% entities_remove(+Entities, +X, +Y, -Entity, -NewEntities)
+%
+% Remove entity at coordinate X, Y
+entities_remove(Entities, X, Y, Entity, NewEntities) :-
+  del_assoc(X-Y, Entities, Entity, NewEntities).
 
 %% entities_at(+Entities, ?X, ?Y, ?Entity)
 %

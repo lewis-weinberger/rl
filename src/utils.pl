@@ -5,9 +5,14 @@
   at/4,
   can_move_t/4,
   adjacent/5,
+  can_pick_up_t/4,
+  pick_up/4,
   set_xy/4,
   get_xy/3,
+  set_inventory/4,
+  get_inventory/3,
   set_entity/5,
+  remove_entity/5,
   get_entity/4
 ]).
 :- use_module(library(reif)).
@@ -53,6 +58,45 @@ adjacent(X0, Y0, X, Y, D) :-
   Y #=< Y0 + D,
   Y #>= Y0 - D.
 
+%% can_pick_up_t(State, X, Y, T)
+%
+% Check if the player can pick up an item at coordinates X, Y.
+can_pick_up_t(State, X, Y, T) :-
+  (  get_entity(State, X, Y, Entity),
+     item(Entity)
+  -> T = true
+  ;  T = false
+  ).
+
+%% inventory_full_t(+State, -T)
+%
+% Inventory can only store 10 items.
+% TODO: this is a silly limitation based on single key input
+inventory_full_t(State, T) :-
+  get_inventory(State, _, Inventory),
+  (length(Inventory, 10) -> T = true; T = false).
+
+%% pick_up(+State, +X, +Y, -NewState)
+%
+% Try to pick up item at X, Y.
+pick_up(State, X, Y, NewState) :-
+  if_(
+    inventory_full_t(State),
+    state_set_message(State, "Inventory full!", NewState),
+    do_pick_up(State, X, Y, NewState)
+  ).
+
+%% do_pick_up(+State, +X, +Y, -NewState)
+%
+% Pick up item at X, Y.
+do_pick_up(State, X, Y, NewState) :-
+  remove_entity(State, X, Y, Item, S0),
+  get_inventory(S0, Gold, Inventory),
+  set_inventory(S0, Gold, [Item|Inventory], S1),
+  functor(Item, I, _),
+  format(string(M), "Picked up ~s!", I),
+  state_set_message(S1, M, NewState).
+
 %% set_xy(+State, +X, +Y, -NewState)
 %
 % Set current player coordinates.
@@ -68,12 +112,35 @@ get_xy(State, X, Y) :-
   state_get_player(State, Player),
   player_get_xy(Player, X, Y).
 
+%% set_inventory(+State, +Gold, +Inventory, -NewState)
+%
+% Update player inventory.
+set_inventory(State, Gold, Inventory, NewState) :-
+  state_get_player(State, Player),
+  player_set_inventory(Player, Gold, Inventory, NewPlayer),
+  state_set_player(State, NewPlayer, NewState).
+
+%% get_inventory(+State, -Gold, -Inventory)
+%
+% Get current player inventory.
+get_inventory(State, Gold, Inventory) :-
+  state_get_player(State, Player),
+  player_get_inventory(Player, Gold, Inventory).
+
 %% set_entity(+State, +X, +Y, +Entity, -NewState)
 %
 % Update the entity at coordinate X, Y
 set_entity(State, X, Y, Entity, NewState) :-
   state_get_entities(State, Entities),
   entities_set(Entities, X, Y, Entity, NewEntities),
+  state_set_entities(State, NewEntities, NewState).
+
+%% remove_entity(+State, +X, +Y, -Entity, -NewState)
+%
+% Remove the entity at coordinate X, Y
+remove_entity(State, X, Y, Entity, NewState) :-
+  state_get_entities(State, Entities),
+  entities_remove(Entities, X, Y, Entity, NewEntities),
   state_set_entities(State, NewEntities, NewState).
 
 %% get_entity(+State, +X, +Y, -Entity)

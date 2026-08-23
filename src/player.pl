@@ -11,11 +11,12 @@
   spawn_player/2,
   player_set_xy/4,
   player_get_xy/3,
-  player_add_item/3,
-  player_drop_item/4,
+  player_set_inventory/4,
+  player_get_inventory/3,
   player_get_info/2
 ]).
 :- use_module(library(lists)).
+:- use_module(library(reif)).
 
 %% spawn_player(+Map, -Player)
 %
@@ -38,26 +39,20 @@ player_set_xy(player(_, _, S, A, I), X, Y, player(X, Y, S, A, I)).
 % Query the player's coordinates
 player_get_xy(player(X, Y, _, _, _), X, Y).
 
-%% player_add_item(+Player, +Item, -NewPlayer)
+%% player_set_inventory(+Player, +Gold, +Inventory, -NewPlayer)
 %
-% Add an item to the player's inventory
-player_add_item(
-  player(X, Y, S, A, inventory(G, I)),
-  Item,
-  player(X, Y, S, A, inventory(G, II))
-) :-
-  append(I, [Item], II).
+% Set the player's inventory
+player_set_inventory(
+  player(X, Y, S, A, _),
+  G,
+  I,
+  player(X, Y, S, A, inventory(G, I))
+).
 
-%% player_drop_item(+Player, +N, -NewPlayer, -Item)
+%% player_get_inventory(+Player, -Gold, -Inventory)
 %
-% Drop an item from the player's inventory
-player_drop_item(
-  player(X, Y, S, A, inventory(G, I)),
-  N,
-  player(X, Y, S, A, inventory(G, II)),
-  Item
-) :-
-  nth0(N, I, Item) -> delete(I, Item, II).
+% Get the player's inventory
+player_get_inventory(player(_, _, _, _, inventory(G, I)), G, I).
 
 %% player_get_info(+Player, -String)
 %
@@ -73,7 +68,8 @@ player_get_info(player(_, _, Status, Ability, Inventory), String) :-
 % Get Player inventory summary as string
 inventory_string(inventory(G, I), String) :-
   length(I, L),
-  format(string(String), "Inv: ~d items ($~d)", [L, G]).
+  if_(L = 1, S = "", S = "s"),
+  format(string(String), "Inv: ~d item~s ($~d)", [L, S, G]).
 
 %% status_string(+Status, -String)
 %
