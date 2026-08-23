@@ -2,7 +2,13 @@
 %
 % Predicates relating to level generation, rendering
 % maps as strings, etc.
-:- module(levels, [level/2, terrain_at/4, tile_code/2, blocks/1]).
+:- module(levels, [
+  level/2,
+  map_at/4,
+  tile_code/2,
+  blocks/1,
+  item/1
+]).
 :- use_module(library(assoc)).
 :- use_module(library(strings)).
 
@@ -33,7 +39,7 @@ generate_map(Map) :-
 ------------                       ###############    -+--------
                                                  #######",
   string_codes(X, C),
-  mapcodes_to_pairs(C, 0, 0, P-[]),
+  mapcodes_to_pairs(C, 0, 0, P-[]), !,
   list_to_assoc(P, Map).
 
 %% mapcodes_to_pairs(Codes, X, Y, Pairs)
@@ -52,10 +58,10 @@ mapcodes_to_pairs([H|T], X, Y, A-C) :-
   XX is X + 1,
   mapcodes_to_pairs(T, XX, Y, B-C).
 
-%% terrain_at(+Map, +X, +Y, -Tile)
+%% map_at(+Map, +X, +Y, -Tile)
 %
 % Query the map at coordinate X, Y
-terrain_at(Map, X, Y, Tile) :-
+map_at(Map, X, Y, Tile) :-
   (get_assoc(X-Y, Map, Tile) -> true ; Tile = empty).
 
 %% tile_code(Tile, Code)
@@ -88,3 +94,15 @@ blocks(hostile).
 blocks(empty).
 blocks(vwall).
 blocks(hwall).
+
+%% item(+Tile)
+%
+% Succeeds if Tile is an item
+item(gold(_)).
+item(armour(_)).
+item(weapon(_)).
+item(potion(_)).
+item(scroll(_)).
+item(ring(_)).
+item(wand(_)).
+item(food(_)).

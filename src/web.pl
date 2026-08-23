@@ -3,9 +3,12 @@
 % The web version of rl uses the WASM build of SWI-Prolog
 % to run the game in the browser.
 :- module(web, [main/0]).
+:- attach_packs(packs, [replace(true)]).
 :- use_module(library(wasm)).
+:- use_module(keys).
 :- use_module(state).
 :- use_module(user_input).
+:- use_module(view).
 
 main :-
   initial_state(State),
@@ -26,8 +29,8 @@ game_loop(State) :-
 % from the user (see readKey defined in index.html)
 read_keypress(Key) :-
   Promise := readKey(),
-  await(Promise, Key),
-  _ := console.log(#Key).
+  await(Promise, String),
+  string_to_key(String, Key).
 
 %% render(+State)
 %

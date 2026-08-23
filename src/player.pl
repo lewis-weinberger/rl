@@ -9,14 +9,13 @@
 %
 :- module(player, [
   spawn_player/2,
-  set_player_xy/4,
-  get_player_xy/3,
-  pick_up/3,
-  drop/4,
-  get_info/2
+  player_set_xy/4,
+  player_get_xy/3,
+  player_add_item/3,
+  player_drop_item/4,
+  player_get_info/2
 ]).
 :- use_module(library(lists)).
-:- use_module(levels).
 
 %% spawn_player(+Map, -Player)
 %
@@ -29,30 +28,30 @@ spawn_player(_, player(X, Y, Status, Ability, Inventory)) :-
   Ability = ability(8, 8, 8, 8, 8, 8),
   Inventory = inventory(0, []).
 
-%% set_player_xy(+Player, +X, +Y, -NewPlayer)
+%% player_set_xy(+Player, +X, +Y, -NewPlayer)
 %
 % Update the player's coordinates
-set_player_xy(player(_, _, S, A, I), X, Y, player(X, Y, S, A, I)).
+player_set_xy(player(_, _, S, A, I), X, Y, player(X, Y, S, A, I)).
 
-%% get_player_xy(+Player, -X, -Y)
+%% player_get_xy(+Player, -X, -Y)
 %
 % Query the player's coordinates
-get_player_xy(player(X, Y, _, _, _), X, Y).
+player_get_xy(player(X, Y, _, _, _), X, Y).
 
-%% pick_up(+Player, +Item, -NewPlayer)
+%% player_add_item(+Player, +Item, -NewPlayer)
 %
 % Add an item to the player's inventory
-pick_up(
+player_add_item(
   player(X, Y, S, A, inventory(G, I)),
   Item,
   player(X, Y, S, A, inventory(G, II))
 ) :-
   append(I, [Item], II).
 
-%% drop(+Player, +N, -NewPlayer, -Item)
+%% player_drop_item(+Player, +N, -NewPlayer, -Item)
 %
 % Drop an item from the player's inventory
-drop(
+player_drop_item(
   player(X, Y, S, A, inventory(G, I)),
   N,
   player(X, Y, S, A, inventory(G, II)),
@@ -60,10 +59,10 @@ drop(
 ) :-
   nth0(N, I, Item) -> delete(I, Item, II).
 
-%% get_info(+Player, -String)
+%% player_get_info(+Player, -String)
 %
 % Get Player information as a String
-get_info(player(_, _, Status, Ability, Inventory), String) :-
+player_get_info(player(_, _, Status, Ability, Inventory), String) :-
   status_string(Status, S),
   inventory_string(Inventory, I),
   ability_string(Ability, A),

@@ -1,7 +1,11 @@
 %% entities.pl
 %
-%TODO
-:- module(entities, [spawn_entities/2, entity_at/4]).
+% Predicates encapsulating entities like non-player characters and items
+:- module(entities, [
+  spawn_entities/2,
+  entities_set/5,
+  entities_at/4
+]).
 :- use_module(library(assoc)).
 :- use_module(levels).
 
@@ -10,10 +14,16 @@
 % Randomly generate non-player Entities within Map.
 spawn_entities(_, Entities) :-
   %TODO randomly generate
-  list_to_assoc([3-4-hostile, 4-2-potion], Entities).
+  list_to_assoc([3-4-hostile(todo), 4-2-potion(25)], Entities).
 
-%% entity_at(+Entities, +X, +Y, -Entity)
+%% entities_set(+Entities, +X, +Y, +Entity, -NewEntities)
+%
+% Update entity at coordinate X, Y
+entities_set(Entities, X, Y, Entity, NewEntities) :-
+  put_assoc(X-Y, Entities, Entity, NewEntities).
+
+%% entities_at(+Entities, +X, +Y, -Entity)
 %
 % Query if there is an entity at coordinate X, Y
-entity_at(Entities, X, Y, Entity) :-
+entities_at(Entities, X, Y, Entity) :-
   get_assoc(X-Y, Entities, Entity).

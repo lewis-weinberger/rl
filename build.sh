@@ -21,6 +21,7 @@ case "$1" in
             mkdir pkg
             cp LICENSE pkg/
             cp src/*.pl pkg/
+            cp -r packs pkg/
             cp www/* pkg/
             cp node_modules/swipl-wasm/LICENSE.txt pkg/swipl-LICENSE 
             cp node_modules/swipl-wasm/dist/swipl/swipl-bundle.js pkg/
