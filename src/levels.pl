@@ -94,7 +94,7 @@ tile_code(trap, 94).       % ^
 %% blocks(?Tile)
 %
 % Succeeds if Tile is inaccessible to the player.
-blocks(hostile).
+blocks(hostile(_)).
 blocks(empty).
 blocks(vwall).
 blocks(hwall).

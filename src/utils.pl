@@ -3,6 +3,7 @@
 % Useful predicates to interact with game state
 :- module(utils, [
   at/4,
+  topmost_at/4,
   can_move_t/4,
   adjacent/5,
   can_pick_up_t/4,
@@ -34,16 +35,22 @@ at(State, X, Y, C) :-
   state_get_map(State, Map),
   map_at(Map, X, Y, C).
 
-%% can_move(State, X, Y)
+%% topmost_at(State, X, Y, C)
+%
+% Query the topmost entity at coordinate X, Y
+topmost_at(State, X, Y, C) :-
+  once(at(State, X, Y, C)).
+
+%% can_move(+State, ?X, ?Y)
 %
 % Check if the player can move to coordinates X, Y.
 can_move(State, X, Y) :-
-  get_xy(State, X0, Y0),
-  adjacent(X0, Y0, X, Y, 1),
-  at(State, X, Y, C),
+  get_xy(State, PX, PY),
+  adjacent(PX, PY, X, Y, 1),
+  topmost_at(State, X, Y, C),
   \+ blocks(C).
 
-%% can_move_t(State, X, Y, T)
+%% can_move_t(+State, +X, +Y, -T)
 %
 % Reified can_move/3
 can_move_t(State, X, Y, T) :-
@@ -56,7 +63,8 @@ adjacent(X0, Y0, X, Y, D) :-
   X #=< X0 + D,
   X #>= X0 - D,
   Y #=< Y0 + D,
-  Y #>= Y0 - D.
+  Y #>= Y0 - D,
+  label([X, Y]).
 
 %% can_pick_up_t(State, X, Y, T)
 %
