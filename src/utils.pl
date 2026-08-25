@@ -14,7 +14,13 @@
   get_inventory/3,
   set_entity/5,
   remove_entity/5,
-  get_entity/4
+  get_entity/4,
+  recap_t/2,
+  recap_page/3,
+  recap_next/3,
+  recap_reset/2,
+  recap_corpus/3,
+  sub_list/5
 ]).
 :- use_module(library(reif)).
 :- use_module(library(clpfd)).
@@ -157,3 +163,74 @@ remove_entity(State, X, Y, Entity, NewState) :-
 get_entity(State, X, Y, Entity) :-
   state_get_entities(State, Entities),
   entities_at(Entities, X, Y, Entity).
+
+%% recap_t(+State, -T)
+%
+% Query whether the user has requested a recap
+recap_t(State, T) :-
+  state_get_recap(State, Recap),
+  recap_get(T, _, _, _, Recap).
+
+%% recap_page(+State, -N, -Corpus)
+%
+% Get the previous page and corpus of the recap
+recap_page(State, N, Corpus) :-
+  state_get_recap(State, Recap),
+  recap_get(_, N, _, Corpus, Recap).
+
+%% recap_next(+State, +Page, -NewState)
+%
+% Update recap with next page
+recap_next(State, Page, NewState) :-
+  recap_page(State, N, Corpus),
+  NN is N + 1,
+  recap_get(true, NN, Page, Corpus, Recap),
+  state_set_recap(State, Recap, NewState).
+
+%% recap_reset(+State, -NewState)
+%
+% Reset the recap to a blank state
+recap_reset(State, NewState) :-
+  recap_get(false, 0, [], [], Recap),
+  state_set_recap(State, Recap, NewState).
+
+%% recap_corpus(+State, +Corpus, -NewState)
+%
+% Add a corpus to recap
+recap_corpus(State, Corpus, NewState) :-
+  recap_get(true, 0, [], Corpus, Recap),
+  state_set_recap(State, Recap, NewState).
+
+%% sub_list(List, Start, Next, Fill, Sub)
+%
+% Extract Sub list from List at position Start,
+% until position Next, filling with Fill if List
+% is finished. Fails if start is beyond length of List
+sub_list(List, Start, Next, Fill, Sub) :-
+  length(List, L),
+  L > Start,
+  drop_while(Start, List, D), !,
+  take_while(Next, Fill, D, Sub).
+
+%% drop_while(N, L, S)
+%
+% Find sublist S subtracting the first N elements of L
+drop_while(0, L, L).
+drop_while(_, [], []).
+drop_while(N, [_|T], L) :-
+  M is N - 1,
+  drop_while(M, T, L).
+
+%% take_while(N, F, L, S)
+%
+% Find sublist S containing the first N elements of L
+% or a filler if N is greater than the length of L
+take_while(0, _, _, []).
+take_while(N, F, [], [F|T]) :-
+  N > 0,
+  M is N - 1,
+  take_while(M, F, [], T).
+take_while(N, F, [H|T0], [H|T1]) :-
+  N > 0,
+  M is N - 1,
+  take_while(M, F, T0, T1).

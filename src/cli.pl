@@ -25,7 +25,7 @@ game_loop(State) :-
 game_loop(State) :-
   prolog_current_frame(F),
   format(user_error, "frame ~d~n", F), % check that TCO is working
-  render(State),
+  render(State, write),
   read_keypress(K),
   handle_input(K, State, NewState),
   game_loop(NewState).
@@ -37,14 +37,3 @@ read_keypress(Key) :-
   write("\n> "),
   read_line_to_string(user_input, String),
   string_to_key(String, Key).
-
-%% render(+State)
-%
-% Display view of the game state to current_output stream
-render(State) :-
-  view_message(State, X),
-  write(X),
-  view_map(State, Y),
-  write(Y),
-  view_status(State, Z),
-  write(Z).

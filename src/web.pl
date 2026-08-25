@@ -18,7 +18,7 @@ main :-
 %
 % Loop to take user input, update game state and render
 game_loop(State) :-
-  render(State),
+  render(State, web:update_pre),
   read_keypress(K),
   handle_input(K, State, NewState),
   game_loop(NewState).
@@ -32,13 +32,10 @@ read_keypress(Key) :-
   await(Promise, String),
   string_to_key(String, Key).
 
-%% render(+State)
+%% update_pre(+String)
 %
-% Render the current frame of game output into
-% a <pre> element in the web page (see index.html)
-render(State) :-
-  view_message(State, X),
-  view_map(State, Y),
-  view_status(State, Z),
+% Render String into a <pre> element in the web page
+% (see index.html)
+update_pre(String) :-
   Pre := document.getElementById("game"),
-  Pre.innerHTML := #X + #Y + #Z.
+  Pre.innerHTML := #String.

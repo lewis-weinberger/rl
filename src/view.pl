@@ -2,9 +2,7 @@
 %
 % Create a view of the current game state.
 :- module(view, [
-  view_message/2,
-  view_map/2,
-  view_status/2
+  render/2
 ]).
 :- use_module(state).
 :- use_module(player).
@@ -62,3 +60,37 @@ view_codes(State, X0, X1, Y0, Y1, X, Y, A-C) :-
      XX is X + 1,
      view_codes(State, X0, X1, Y0, Y1, XX, Y, B-C)
   ).
+
+%% render(+State, +View)
+%
+% Call the View goal to render the game state
+render(State, View) :-
+  if_(
+    recap_t(State),
+    view_recap(State, String),
+    view_game(State, String)
+  ),
+  call(View, String).
+
+%% view_recap(+State, -String)
+%
+% Create a view of a page of text, for example:
+%   - list of items in player's inventory
+%   - previous messages from the log
+%   - command help
+view_recap(State, String) :-
+  state_get_recap(State, Recap),
+  recap_get(_, _, List, _, Recap),
+  atomics_to_string(List, "\n", String).
+
+%% view_game(+State, -String)
+%
+% Create a view of the game including:
+%   - last message from the log
+%   - map
+%   - player status
+view_game(State, String) :-
+  view_message(State, X),
+  view_map(State, Y),
+  view_status(State, Z),
+  atomics_to_string([X, Y, Z], String).

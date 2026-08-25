@@ -12,11 +12,11 @@
   quaff/3,
   eat/3,
   help/3,
+  messages/3,
   inventory/3,
   down/3,
   up/3,
   rest/3,
-  cancel/3,
   more/3
 ]).
 :- use_module(library(reif)).
@@ -55,7 +55,7 @@ do_move(State, X, Y, NewState) :-
   if_(
     can_pick_up_t(S0, X, Y),
     pick_up(S0, X, Y, NewState),
-    state_set_message(S0, "", NewState)
+    NewState = S0
   ).
 
 %% fmove(State, Key, NewState)
@@ -116,14 +116,24 @@ eat(State, _, NewState) :-
 %% help(State, Key, NewState)
 %
 % Print a list of available commands
-help(State, Key, NewState) :-
-  todo(State, Key, NewState).
+help(State, _, NewState) :-
+  help(List),
+  recap_corpus(State, List, S),
+  more(S, _, NewState).
 
 %% inventory(State, Key, NewState)
 %
 % Display player's inventory.
 inventory(State, Key, NewState) :-
   todo(State, Key, NewState).
+
+%% messages(State, Key, NewState)
+%
+% Print message log
+messages(State, _, NewState) :-
+  state_get_messages(State, List),
+  recap_corpus(State, List, S),
+  more(S, _, NewState).
 
 %% down(State, Key, NewState)
 %
@@ -143,20 +153,50 @@ up(State, Key, NewState) :-
 rest(State, Key, NewState) :-
   todo(State, Key, NewState).
 
-%% cancel(State, Key, NewState)
-%
-% Cancel a command.
-cancel(State, Key, NewState) :-
-  todo(State, Key, NewState).
-
 %% more(State, Key, NewState)
 %
 % Show next page of text.
-more(State, Key, NewState) :-
-  todo(State, Key, NewState).
+more(State, _, NewState) :-
+  recap_page(State, N, List),
+  page(N, Start, Next),
+  (  sub_list(List, Start, Next, "", Sub)
+  -> append(Sub, ["", "--Press space to continue--"], Page),
+     recap_next(State, Page, NewState)
+  ;  recap_reset(State, NewState)
+  ).
+
+%% page(+N, -Start, -Next)
+%
+% A "page" has space for 23 lines of text
+page(N, Start, 23) :-
+  Start is N * 23.
 
 % Placeholder
 todo(State, Key, NewState) :-
   arg(1, Key, K),
   format(string(M), "Command ~s not (yet) implemented.", K),
   state_set_message(State, M, NewState).
+
+help(Strings) :-
+  Strings = [
+    " h, ArrowLeft       Move (or attack) west",
+    " l, ArrowRight      Move (or attack) east",
+    " j, ArrowDown       Move (or attack) south",
+    " k, ArrowUp         Move (or attack) north",
+    " f [+ direction]    Move",
+    " z [+ direction]    Zap",
+    " t [+ direction]    Throw item",
+    " w [+ number]       Wield item",
+    " W [+ number]       Wear item",
+    " d [+ number]       Drop item",
+    " q [+ number]       Drink item",
+    " e [+ number]       Eat item",
+    " ?                  View this help screen",
+    " m                  View message log",
+    " i                  View inventory",
+    " >                  Take stairs down to lower level",
+    " <                  Take stairs up to upper level",
+    " .                  Rest for a turn",
+    " Escape             Cancel operation",
+    " Space              Scroll to next page of text"
+  ].

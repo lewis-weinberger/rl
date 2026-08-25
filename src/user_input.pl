@@ -4,6 +4,7 @@
 :- module(user_input, [handle_input/3]).
 :- use_module(state).
 :- use_module(commands).
+:- use_module(utils).
 
 %% handle_input(Key, State, NewState)
 %
@@ -75,7 +76,7 @@ num(o(_), State, Key, NewState) :-
 num(u(_), State, Key, NewState) :-
   not_recognised(State, Key, NewState).
 
-%% prompt_direction(State, _, State)
+%% prompt_direction(State, Key, NewState)
 %
 % Prompt for direction.
 prompt_direction(State, Key, NewState) :-
@@ -83,13 +84,27 @@ prompt_direction(State, Key, NewState) :-
   format(string(M), "~s: input a direction.", K),
   state_set_message(State, M, NewState).
 
-%% prompt_numeric(State, _, State)
+%% prompt_numeric(State, Key, NewState)
 %
 % Prompt for a number.
 prompt_numeric(State, Key, NewState) :-
   arg(1, Key, K),
   format(string(M), "~s: input a number (0 - 9).", K),
   state_set_message(State, M, NewState).
+
+%% cancel(State, Key, NewState)
+%
+% Cancel multi-key sequence.
+% NB: unexpected keys will also interrupt the sequence
+% so this is a bit redundant.
+cancel(State, _, NewState) :-
+  recap_reset(State, S),
+  state_set_message(S, "Command cancelled.", NewState).
+
+%% nowt(State, Key, NewState)
+%
+% Do nothing!
+nowt(State, _, State).
 
 %% dispatch(Key, Goal)
 %
@@ -98,11 +113,15 @@ dispatch(a(_), previous_direction).
 dispatch(i(_), previous_numeric).
 dispatch(n(_), prompt_numeric).
 dispatch(d(_), prompt_direction).
+dispatch(o(escape), cancel).
 dispatch(o('?'), help).
+dispatch(o(m), messages).
 dispatch(o('i'), inventory).
 dispatch(o('>'), down).
 dispatch(o('<'), up).
 dispatch(o('.'), rest).
-dispatch(o(escape), cancel).
 dispatch(o(' '), more).
+dispatch(o(shift), nowt).
+dispatch(o(ctrl), nowt).
+dispatch(o(alt), nowt).
 dispatch(u(_), not_recognised).

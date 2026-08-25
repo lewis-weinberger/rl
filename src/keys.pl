@@ -45,12 +45,16 @@ key("W", n('W')).
 key("d", n(d)).
 key("q", n(q)).
 key("e", n(e)).
+key("Escape", o(escape)).
+key("Shift", o(shift)).
+key("Control", o(ctrl)).
+key("Alt", o(alt)).
 key("?", o('?')).
+key("m", o(m)).
 key("i", o(i)). 
 key(">", o('>')).
 key("<", o('<')).
 key(".", o('.')).
-key("Escape", o(escape)).
 key(" ", o(' ')). 
 key(S, u(A)) :-
   atom_string(A, S).
