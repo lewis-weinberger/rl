@@ -12,11 +12,25 @@
     <script>
       let Prolog;
 
+      // Fetch packs and write to Emscripten virtual file system
+      function loadPacks(module) {
+        const dirs = ["packs/reif/prolog"];
+        const files = [
+          "packs/reif/pack.pl",
+          "packs/reif/prolog/reif.pl"
+        ];
+        dirs.map((d) => module.FS.mkdirTree(d));
+        return Promise.all(files.map((f) => {
+          fetch(f).then((response) => response.arrayBuffer())
+                  .then((content) => module.FS.writeFile(f, content))
+        }));
+      }
+
       // Asynchronously receive keyboard input,
       // returned as Prolog string
       function readKey() {
         return new Promise(resolve => {
-          document.addEventListener('keydown', resolve, {once: true});
+          document.addEventListener("keydown", resolve, {once: true});
         }).then((keydown) => {
           return new Prolog.String(keydown.key);
         });
@@ -27,9 +41,12 @@
         Prolog = module.prolog;
         console.log("SWIPL WASM module loaded...");
 
-        Prolog.consult("web.pl").then(() => {
-          console.log("Prolog sources consulted...");
-          Prolog.forEach("main").then(x => console.log("Game finished!", x));
+        loadPacks(module).then(() => {
+          Prolog.consult("web.pl").then(() => {
+            console.log("Prolog sources consulted...");
+            Prolog.forEach("main.")
+                  .then(x => console.log("Game finished!", x));
+          });
         });
       });
     </script>
