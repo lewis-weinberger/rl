@@ -15,19 +15,26 @@
   set_entity/5,
   remove_entity/5,
   get_entity/4,
+  set_item/5,
+  remove_item/5,
+  get_item/4,
   recap_t/2,
   recap_page/3,
   recap_next/3,
   recap_reset/2,
   recap_corpus/3,
-  sub_list/5
+  sub_list/5,
+  replace_nth1/4,
+  standing_on_t/3
 ]).
 :- use_module(library(reif)).
 :- use_module(library(clpfd)).
 :- use_module(state).
-:- use_module(levels).
+:- use_module(map).
+:- use_module(tiles).
 :- use_module(player).
 :- use_module(entities).
+:- use_module(items).
 
 %% at(State, X, Y, C)
 %
@@ -37,6 +44,9 @@ at(State, PX, PY, player) :-
 at(State, X, Y, C) :-
   state_get_entities(State, Entities),
   entities_at(Entities, X, Y, C).
+at(State, X, Y, C) :-
+  state_get_items(State, Items),
+  items_at(Items, X, Y, C).
 at(State, X, Y, C) :-
   state_get_map(State, Map),
   map_at(Map, X, Y, C).
@@ -76,11 +86,7 @@ adjacent(X0, Y0, X, Y, D) :-
 %
 % Check if the player can pick up an item at coordinates X, Y.
 can_pick_up_t(State, X, Y, T) :-
-  (  get_entity(State, X, Y, Entity),
-     item(Entity)
-  -> T = true
-  ;  T = false
-  ).
+  (get_item(State, X, Y, _) -> T = true; T = false).
 
 %% inventory_full_t(+State, -T)
 %
@@ -104,7 +110,7 @@ pick_up(State, X, Y, NewState) :-
 %
 % Pick up item at X, Y.
 do_pick_up(State, X, Y, NewState) :-
-  remove_entity(State, X, Y, Item, S0),
+  remove_item(State, X, Y, Item, S0),
   get_inventory(S0, Gold, Inventory),
   set_inventory(S0, Gold, [Item|Inventory], S1),
   functor(Item, I, _),
@@ -163,6 +169,29 @@ remove_entity(State, X, Y, Entity, NewState) :-
 get_entity(State, X, Y, Entity) :-
   state_get_entities(State, Entities),
   entities_at(Entities, X, Y, Entity).
+
+%% set_item(+State, +X, +Y, +Item, -NewState)
+%
+% Update the item at coordinate X, Y
+set_item(State, X, Y, Item, NewState) :-
+  state_get_items(State, Items),
+  items_set(Items, X, Y, Item, NewItems),
+  state_set_items(State, NewItems, NewState).
+
+%% remove_item(+State, +X, +Y, -Item, -NewState)
+%
+% Remove the item at coordinate X, Y
+remove_item(State, X, Y, Item, NewState) :-
+  state_get_items(State, Items),
+  items_remove(Items, X, Y, Item, NewItems),
+  state_set_items(State, NewItems, NewState).
+
+%% get_item(+State, +X, +Y, -Item)
+%
+% Get item at coordinate X, Y
+get_item(State, X, Y, Item) :-
+  state_get_items(State, Items),
+  items_at(Items, X, Y, Item).
 
 %% recap_t(+State, -T)
 %
@@ -234,3 +263,24 @@ take_while(N, F, [H|T0], [H|T1]) :-
   N > 0,
   M is N - 1,
   take_while(M, F, T0, T1).
+
+%% replace_nth1(N, List, Item, NewList)
+%
+% Replace the Nth item in List with new Item (1-indexed)
+replace_nth1(N, List, Item, NewList) :-
+  nth1(N, List, _, R),
+  nth1(N, NewList, Item, R).
+
+%% standing_on(State, Tile)
+%
+% Check what the player is standing on
+standing_on(State, Tile) :-
+  state_get_map(State, Map),
+  get_xy(State, X, Y),
+  map_at(Map, X, Y, Tile).
+
+%% standing_on_t(State, Tile, T)
+%
+% Reified standing_on/2
+standing_on_t(State, Tile, T) :-
+  (standing_on(State, Tile) -> T = true; T = false).

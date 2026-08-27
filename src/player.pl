@@ -8,7 +8,7 @@
 %     inventory(gold, items)
 %
 :- module(player, [
-  spawn_player/2,
+  spawn_player/1,
   player_set_xy/4,
   player_get_xy/3,
   player_set_inventory/4,
@@ -18,11 +18,11 @@
 :- use_module(library(lists)).
 :- use_module(library(reif)).
 
-%% spawn_player(+Map, -Player)
+%% spawn_player(-Player)
 %
 % Spawn the player somewhere within the map. 
-spawn_player(_, player(X, Y, Status, Ability, Inventory)) :-
-  %TODO randomly generate
+% TODO randomly generate characteristics
+spawn_player(player(X, Y, Status, Ability, Inventory)) :-
   X = 2,
   Y = 2,
   Status = status(100, 100, 0),

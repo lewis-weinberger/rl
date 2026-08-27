@@ -6,7 +6,7 @@
 ]).
 :- use_module(state).
 :- use_module(player).
-:- use_module(levels).
+:- use_module(tiles).
 :- use_module(utils).
 
 %% view_message(+State, -String)

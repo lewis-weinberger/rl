@@ -137,9 +137,23 @@ messages(State, _, NewState) :-
 
 %% down(State, Key, NewState)
 %
+% Try to move down a staircase.
+down(State, _, NewState) :-
+  if_(
+    standing_on_t(State, stair_down),
+    go_down(State, NewState),
+    state_set_message(State, "Can only go down via stairs (>)", NewState)
+  ).
+
+%% go_down(State, NewState)
+%
 % Move down a staircase.
-down(State, Key, NewState) :-
-  todo(State, Key, NewState).
+go_down(State, NewState) :-
+  state_get_level(State, N),
+  M is N + 1,
+  state_set_level(State, M, S),
+  format(string(X), "Moved down to level ~d", M),
+  state_set_message(S, X, NewState).
 
 %% up(State, Key, NewState)
 %

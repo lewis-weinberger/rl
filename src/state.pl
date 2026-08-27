@@ -15,29 +15,33 @@
   state_get_map/2,
   state_set_entities/3,
   state_get_entities/2,
+  state_set_items/3,
+  state_get_items/2,
+  state_set_level/3,
+  state_get_level/2,
   state_set_recap/3,
   state_get_recap/2,
   recap_get/5
 ]).
-:- use_module(levels).
+:- use_module(level).
 :- use_module(player).
-:- use_module(entities).
+:- use_module(utils).
 
 %% initial_state(-State)
 %
 % Generate the initial game state
-initial_state(state(Last, Message, Player, Map, Entities, Recap)) :-
+initial_state(state(Last, Message, Player, Level, Levels, Recap)) :-
   Last = u(null),
   Message = ["Welcome to RL (name tbd)!"],
-  level(1, Map),
-  spawn_player(Map, Player),
-  spawn_entities(Map, Entities),
+  generate_levels(Levels),
+  nth1(1, Levels, Level),
+  spawn_player(Player),
   recap_get(false, 0, [], [], Recap).
 
 %% state_set_command(+State, +Command, -NewState)
 %
 % Update last command
-state_set_command(state(_, S, P, M, E, R), C, state(C, S, P, M, E, R)).
+state_set_command(state(_, S, P, L, LS, R), C, state(C, S, P, L, LS, R)).
 
 %% state_get_command(+State, -Command)
 %
@@ -47,7 +51,7 @@ state_get_command(State, C) :-
 
 %% state_set_message(+State, +Message, -NewState) %
 % Update message log
-state_set_message(state(C, T, P, M, E, R), H, state(C, [H|T], P, M, E, R)).
+state_set_message(state(C, T, P, L, LS, R), H, state(C, [H|T], P, L, LS, R)).
 
 %% state_get_message(+State, -Message)
 %
@@ -57,14 +61,14 @@ state_get_message(State, S) :-
 
 %% state_get_messages(+State, -Messages)
 %
-% Retrieve message log
+% Retrieve entire message log
 state_get_messages(State, S) :-
   arg(2, State, S).
 
 %% state_set_player(+State, +Player, -NewState)
 %
 % Update player
-state_set_player(state(C, S, _, M, E, R), P, state(C, S, P, M, E, R)).
+state_set_player(state(C, S, _, L, LS, R), P, state(C, S, P, L, LS, R)).
 
 %% state_get_player(+State, -Player)
 %
@@ -74,30 +78,61 @@ state_get_player(State, P) :-
 
 %% state_set_map(+State, +Map, -NewState)
 %
-% Update map
-state_set_map(state(C, S, P, _, E, R), M, state(C, S, P, M, E, R)).
+% Update current level's Map
+state_set_map(state(C, S, P, L0, LS, R), M, state(C, S, P, L1, LS, R)) :-
+  level_set_map(L0, M, L1).
 
 %% state_get_map(+State, -Map)
 %
-% Get the Map from State.
+% Get the current level's Map from State.
 state_get_map(State, M) :-
-  arg(4, State, M).
+  arg(4, State, L),
+  level_get_map(L, M).
 
 %% state_set_entities(+State, +Entities, -NewState)
 %
-% Update entities
-state_set_entities(state(C, S, P, M, _, R), E, state(C, S, P, M, E, R)).
+% Update current level's Entities
+state_set_entities(state(C, S, P, L0, LS, R), E, state(C, S, P, L1, LS, R)) :-
+  level_set_entities(L0, E, L1).
 
 %% state_get_entities(+State, -Entities)
 %
-% Get the Entities from State.
+% Get the current level's Entities from State.
 state_get_entities(State, E) :-
-  arg(5, State, E).
+  arg(4, State, L),
+  level_get_entities(L, E).
+
+%% state_set_items(+State, +Items, -NewState)
+%
+% Update current level's Items
+state_set_items(state(C, S, P, L0, LS, R), I, state(C, S, P, L1, LS, R)) :-
+  level_set_items(L0, I, L1).
+
+%% state_get_items(+State, -Items)
+%
+% Get the current level's Items from State.
+state_get_items(State, I) :-
+  arg(4, State, L),
+  level_get_items(L, I).
+
+%% state_set_level(+State, +N, -NewState)
+%
+% Update the current level
+state_set_level(state(C, S, P, L0, LS0, R), N, state(C, S, P, L1, LS1, R)) :-
+  level_get_n(L0, N0),
+  replace_nth1(N0, LS0, L0, LS1),
+  nth1(N, LS1, L1).
+
+%% state_get_level(+State, -N)
+%
+% Get the current level number
+state_get_level(state(_, _, _, L, _, _), N) :-
+  level_get_n(L, N).
 
 %% state_set_recap(+State, +Recap, -NewState)
 %
 % Update recap
-state_set_recap(state(C, S, P, M, E, _), R, state(C, S, P, M, E, R)).
+state_set_recap(state(C, S, P, L, LS, _), R, state(C, S, P, L, LS, R)).
 
 %% state_get_recap(+State, -Recap)
 %

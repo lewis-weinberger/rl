@@ -1,6 +1,6 @@
 %% entities.pl
 %
-% Predicates encapsulating entities like non-player characters and items
+% Predicates for creating and interacting with non-player characters
 :- module(entities, [
   spawn_entities/2,
   entities_set/5,
@@ -8,14 +8,13 @@
   entities_at/4
 ]).
 :- use_module(library(assoc)).
-:- use_module(levels).
 
 %% spawn_entities(+Map, -Entities).
 %
 % Randomly generate non-player Entities within Map.
 spawn_entities(_, Entities) :-
   %TODO randomly generate
-  list_to_assoc([3-4-hostile(todo), 4-2-potion(25)], Entities).
+  list_to_assoc([3-4-hostile(todo)], Entities).
 
 %% entities_set(+Entities, +X, +Y, +Entity, -NewEntities)
 %
