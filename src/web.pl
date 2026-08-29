@@ -2,26 +2,26 @@
 %
 % The web version of rl uses the WASM build of SWI-Prolog
 % to run the game in the browser.
+
 :- module(web, [main/0]).
 :- attach_packs(packs, [replace(true)]).
 :- use_module(library(wasm)).
+:- use_module(game).
 :- use_module(keys).
 :- use_module(state).
-:- use_module(user_input).
-:- use_module(view).
 
+%% main/0
+%
+% Game entry point
 main :-
   initial_state(State),
-  game_loop(State).
+  game_loop(State, web:update_pre, web:read_keypress, web:quit).
 
-%% game_loop(+State)
+%% quit(+State)
 %
-% Loop to take user input, update game state and render
-game_loop(State) :-
-  render(State, web:update_pre),
-  read_keypress(K),
-  handle_input(K, State, NewState),
-  game_loop(NewState).
+% Exit condition to leave the game
+quit(_) :-
+  update_pre("You have quit the game! Refresh this page to start again.").
 
 %% read_keypress(-Key)
 %

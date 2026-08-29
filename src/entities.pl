@@ -1,13 +1,21 @@
 %% entities.pl
 %
 % Predicates for creating and interacting with non-player characters
+
 :- module(entities, [
+  handle_entities/2,
   spawn_entities/2,
   entities_set/5,
   entities_remove/5,
   entities_at/4
 ]).
 :- use_module(library(assoc)).
+
+%% handle_entities(+State, -NewState).
+%
+% Update game state based on the activity of entities.
+% TODO
+handle_entities(State, State).
 
 %% spawn_entities(+Map, -Entities).
 %
