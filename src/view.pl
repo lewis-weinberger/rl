@@ -1,26 +1,27 @@
 %% view.pl
 %
 % Create a view of the current game state.
+
 :- module(view, [
   render/2
 ]).
 :- use_module(state).
 :- use_module(player).
 :- use_module(tiles).
-:- use_module(utils).
+:- use_module(helpers).
 
 %% view_message(+State, -String)
 %
 % Query latest message
 view_message(State, String) :-
-  state_get_message(State, M),
+  state_message(State, M),
   format(string(String), "~s\n\n", M).
 
 %% view_status(+State, -String)
 %
 % Query latest player status
 view_status(State, String) :-
-  state_get_player(State, Player),
+  state_data(player, State, Player),
   player_get_info(Player, Info),
   format(string(String), "\n\n~s\n", Info).
 
@@ -34,7 +35,7 @@ view_status(State, String) :-
 %   - 1 line blank
 %   - 2 lines reserved for status
 view_map(State, String) :-
-  get_xy(State, PX, PY),
+  state_player_xy(State, PX, PY),
   X0 is PX - 40,
   X1 is PX + 39,
   Y0 is PY - 9,
@@ -66,7 +67,7 @@ view_codes(State, X0, X1, Y0, Y1, X, Y, A-C) :-
 % Call the View goal to render the game state
 render(State, View) :-
   if_(
-    recap_t(State),
+    state_recap_data(active, State),
     view_recap(State, String),
     view_game(State, String)
   ),
@@ -79,8 +80,7 @@ render(State, View) :-
 %   - previous messages from the log
 %   - command help
 view_recap(State, String) :-
-  state_get_recap(State, Recap),
-  recap_get(_, _, List, _, Recap),
+  state_recap_data(page, State, List),
   atomics_to_string(List, "\n", String).
 
 %% view_game(+State, -String)

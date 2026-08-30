@@ -1,6 +1,7 @@
 %% commands.pl
 %
 % User commands to update game state.
+
 :- module(commands, [
   move/3,
   fmove/3,
@@ -21,18 +22,19 @@
 ]).
 :- use_module(library(reif)).
 :- use_module(state).
+:- use_module(helpers).
 :- use_module(utils).
 
-%% move(State, Key, NewState)
+%% move(Key, State, NewState)
 %
 % Move the player (if possible).
-move(State, a(Key), NewState) :-
-  get_xy(State, X0, Y0),
+move(a(Key), State, NewState) :-
+  state_player_xy(State, X0, Y0),
   direction(Key, X0, Y0, X, Y),
   if_(
     can_move_t(State, X, Y),
-    do_move(State, X, Y, NewState),
-    state_set_message(State, "That way is obstructed.", NewState)
+    do_move(X, Y, State, NewState),
+    set_state_message("That way is obstructed.", State, NewState)
   ).
 
 %% direction(Key, X0, Y0, X, Y)
@@ -47,136 +49,136 @@ direction(right, X0, Y0, X, Y0) :-
 direction(left, X0, Y0, X, Y0) :-
   X is X0 - 1.
 
-%% do_move(State, Key, NewState)
+%% do_move(X, Y, State, NewState)
 %
 % Move the player.
-do_move(State, X, Y, NewState) :-
-  set_xy(State, X, Y, S0),
+do_move(X, Y, State, NewState) :-
+  set_state_player_fields([x(X), y(Y)], State, S0),
   if_(
     can_pick_up_t(S0, X, Y),
-    pick_up(S0, X, Y, NewState),
+    pick_up(X, Y, S0, NewState),
     NewState = S0
   ).
 
-%% fmove(State, Key, NewState)
+%% fmove(Key, State, NewState)
 %
 % Move in a direction until an obstacle
-fmove(State, Key, NewState) :-
-  get_xy(State, X0, Y0),
-  move(State, Key, S),
-  get_xy(S, X1, Y1),
+fmove(Key, State, NewState) :-
+  state_player_xy(State, X0, Y0),
+  move(Key, State, S),
+  state_player_xy(S, X1, Y1),
   if_(
     (dif(X0, X1) ; dif(Y0, Y1)),
-    fmove(S, Key, NewState),
+    fmove(Key, S, NewState),
     NewState = State
   ).
 
-%% zap(State, Key, NewState)
+%% zap(Key, State, NewState)
 %
 % Zap a monster with a wand.
-zap(State, _, NewState) :-
-  todo(State, d(z), NewState).
+zap(_, State, NewState) :-
+  todo(d(z), State, NewState).
 
-%% throw_item(State, Key, NewState)
+%% throw_item(Key, State, NewState)
 %
 % Throw an object.
-throw_item(State, _, NewState) :-
-  todo(State, d(t), NewState).
+throw_item(_, State, NewState) :-
+  todo(d(t), State, NewState).
 
-%% wield(State, Key, NewState)
+%% wield(Key, State, NewState)
 %
 % Equip a weapon.
-wield(State, _, NewState) :-
-  todo(State, n(w), NewState).
+wield(_, State, NewState) :-
+  todo(n(w), State, NewState).
 
-%% wear(State, Key, NewState)
+%% wear(Key, State, NewState)
 %
 % Equip armour.
-wear(State, _, NewState) :-
-  todo(State, n('W'), NewState).
+wear(_, State, NewState) :-
+  todo(n('W'), State, NewState).
 
-%% drop_item(State, Key, NewState)
+%% drop_item(Key, State, NewState)
 %
 % Drop an item from the inventory.
-drop_item(State, _, NewState) :-
-  todo(State, n(d), NewState).
+drop_item(_, State, NewState) :-
+  todo(n(d), State, NewState).
 
-%% quaff(State, Key, NewState)
+%% quaff(Key, State, NewState)
 %
 % Drink a potion.
-quaff(State, _, NewState) :-
-  todo(State, n(q), NewState).
+quaff(_, State, NewState) :-
+  todo(n(q), State, NewState).
 
-%% eat(State, Key, NewState)
+%% eat(Key, State, NewState)
 %
 % Eat a food item.
-eat(State, _, NewState) :-
-  todo(State, n(e), NewState).
+eat(_, State, NewState) :-
+  todo(n(e), State, NewState).
 
-%% help(State, Key, NewState)
+%% help(Key, State, NewState)
 %
 % Print a list of available commands
-help(State, _, NewState) :-
+help(_, State, NewState) :-
   help(List),
-  recap_corpus(State, List, S),
-  more(S, _, NewState).
+  set_state_recap_fields([active(true), corpus(List)], State, S),
+  more(_, S, NewState).
 
-%% inventory(State, Key, NewState)
+%% inventory(Key, State, NewState)
 %
 % Display player's inventory.
-inventory(State, Key, NewState) :-
-  todo(State, Key, NewState).
+inventory(Key, State, NewState) :-
+  todo(Key, State, NewState).
 
-%% messages(State, Key, NewState)
+%% messages(Key, State, NewState)
 %
 % Print message log
-messages(State, _, NewState) :-
-  state_get_messages(State, List),
-  recap_corpus(State, List, S),
-  more(S, _, NewState).
+messages(_, State, NewState) :-
+  state_data(messages, State, List),
+  set_state_recap_fields([active(true), corpus(List)], State, S),
+  more(_, S, NewState).
 
-%% down(State, Key, NewState)
+%% down(Key, State, NewState)
 %
 % Try to move down a staircase.
-down(State, _, NewState) :-
+down(_, State, NewState) :-
   if_(
     standing_on_t(State, stair_down),
     go_down(State, NewState),
-    state_set_message(State, "Can only go down via stairs (>)", NewState)
+    set_state_message("Can only go down via stairs (>)", State, NewState)
   ).
 
 %% go_down(State, NewState)
 %
 % Move down a staircase.
 go_down(State, NewState) :-
-  state_get_level(State, N),
-  M is N + 1,
-  state_set_level(State, M, S),
-  format(string(X), "Moved down to level ~d", M),
-  state_set_message(S, X, NewState).
+  state_level_data(n, State, N0),
+  N is N0 + 1,
+  set_state_level_n(N, State, S),
+  set_state_message("Moved down to level ~d", N, S, NewState).
 
-%% up(State, Key, NewState)
+%% up(Key, State, NewState)
 %
 % Move up a staircase.
-up(State, Key, NewState) :-
-  todo(State, Key, NewState).
+up(Key, State, NewState) :-
+  todo(Key, State, NewState).
 
-%% rest(State, Key, NewState)
+%% rest(Key, State, NewState)
 %
 % Rest for a turn.
-rest(State, Key, NewState) :-
-  todo(State, Key, NewState).
+rest(Key, State, NewState) :-
+  todo(Key, State, NewState).
 
-%% more(State, Key, NewState)
+%% more(Key, State, NewState)
 %
 % Show next page of text.
-more(State, _, NewState) :-
-  recap_page(State, N, List),
+more(_, State, NewState) :-
+  state_recap_data(n, State, N),
   page(N, Start, Next),
-  (  sub_list(List, Start, Next, "", Sub)
+  (  state_recap_data(corpus, State, List),
+     sub_list(List, Start, Next, "", Sub)
   -> append(Sub, ["", "--Press space to continue--"], Page),
-     recap_next(State, Page, NewState)
-  ;  recap_reset(State, NewState)
+     set_state_recap_next(Page, State, NewState)
+  ;  set_state_recap_reset(State, NewState)
   ).
 
 %% page(+N, -Start, -Next)
@@ -186,10 +188,9 @@ page(N, Start, 23) :-
   Start is N * 23.
 
 % Placeholder
-todo(State, Key, NewState) :-
+todo(Key, State, NewState) :-
   arg(1, Key, K),
-  format(string(M), "Command ~s not (yet) implemented.", K),
-  state_set_message(State, M, NewState).
+  set_state_message("Command ~s not (yet) implemented.", K, State, NewState).
 
 help(Strings) :-
   Strings = [

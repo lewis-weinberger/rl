@@ -1,6 +1,7 @@
 %% keys.pl
 %
 % Translate user input strings into keys
+
 :- module(keys, [string_to_key/2]).
 
 %% string_to_key(+String, -Key)

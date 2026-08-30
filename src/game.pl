@@ -24,7 +24,7 @@ update_game(K) --> handle_input(K), handle_effects, handle_entities.
 %   - reads in a Key via goal Input
 %   - updates the game State
 game_loop(State, _, _, Exit) :-
-  (state_get_command(State, u('Q')) -> call(Exit, State)).
+  (state_data(command, State, u('Q')) -> call(Exit, State)).
 game_loop(State, View, Input, Exit) :-
   render(State, View),
   call(Input, Key),

@@ -1,110 +1,108 @@
 %% user_input.pl
 %
 % Update game state based on user input.
+
 :- module(user_input, [handle_input/3]).
 :- use_module(state).
 :- use_module(commands).
-:- use_module(utils).
+:- use_module(helpers).
 
 %% handle_input(Key, State, NewState)
 %
 % Update game state based on user commands.
 handle_input(Key, State, NewState) :-
   dispatch(Key, Goal),
-  call(Goal, State, Key, S),
-  state_set_command(S, Key, NewState).
+  call(Goal, Key, State, S),
+  set_state_fields([command(Key)], S, NewState).
 
 %% not_recognised(State, Key, String)
 %
 % Status message for unknown input Key.
-not_recognised(State, Key, NewState) :-
+not_recognised(Key, State, NewState) :-
   arg(1, Key, K),
-  format(string(S), "Command ~s not recognised.", K),
-  state_set_message(State, S, NewState).
+  set_state_message("Command ~s not recognised.", K, State, NewState).
 
-%% previous_direction(State, Key, NewState)
+%% previous_direction(Key, State, NewState)
 %
 % Get previous key to evaluate direction command.
-previous_direction(State, Key, NewState) :-
-  state_get_command(State, Prev),
-  dir(Prev, State, Key, NewState).
+previous_direction(Key, State, NewState) :-
+  state_data(command, State, Prev),
+  dir(Prev, Key, State, NewState).
 
-%% dir(Prev, State, Key, NewState)
+%% dir(Prev, Key, State, NewState)
 %
 % Respond to direction key.
-dir(d(f), State, Key, NewState) :-
-  fmove(State, Key, NewState).
-dir(d(t), State, Key, NewState) :-
-  throw_item(State, Key, NewState).
-dir(d(z), State, Key, NewState) :-
-  zap(State, Key, NewState).
-dir(o(_), State, Key, NewState) :-
-  move(State, Key, NewState).
-dir(a(_), State, Key, NewState) :-
-  move(State, Key, NewState).
-dir(i(_), State, Key, NewState) :-
-  move(State, Key, NewState).
-dir(u(_), State, Key, NewState) :-
-  move(State, Key, NewState).
+dir(d(f), Key, State, NewState) :-
+  fmove(Key, State, NewState).
+dir(d(t), Key, State, NewState) :-
+  throw_item(Key, State, NewState).
+dir(d(z), Key, State, NewState) :-
+  zap(Key, State, NewState).
+dir(o(_), Key, State, NewState) :-
+  move(Key, State, NewState).
+dir(a(_), Key, State, NewState) :-
+  move(Key, State, NewState).
+dir(i(_), Key, State, NewState) :-
+  move(Key, State, NewState).
+dir(u(_), Key, State, NewState) :-
+  move(Key, State, NewState).
 
-%% previous_numeric(State, Key, NewState)
+%% previous_numeric(Key, State, NewState)
 %
 % Get previous key to evaluate numeric command.
-previous_numeric(State, Key, NewState) :-
-  state_get_command(State, Prev),
-  num(Prev, State, Key, NewState).
+previous_numeric(Key, State, NewState) :-
+  state_data(command, State, Prev),
+  num(Prev, Key, State, NewState).
 
-%% num(Prev, State, Key, NewState)
+%% num(Prev, Key, State, NewState)
 %
 % Respond to a numeric key.
-num(n(w), State, Key, NewState) :-
-  wield(State, Key, NewState).
-num(n('W'), State, Key, NewState) :-
-  wear(State, Key, NewState).
-num(n(d), State, Key, NewState) :-
-  drop_item(State, Key, NewState).
-num(n(q), State, Key, NewState) :-
-  quaff(State, Key, NewState).
-num(n(e), State, Key, NewState) :-
-  eat(State, Key, NewState).
-num(a(_), State, Key, NewState) :-
-  not_recognised(State, Key, NewState).
-num(i(_), State, Key, NewState) :-
-  not_recognised(State, Key, NewState).
-num(o(_), State, Key, NewState) :-
-  not_recognised(State, Key, NewState).
-num(u(_), State, Key, NewState) :-
-  not_recognised(State, Key, NewState).
+num(n(w), Key, State, NewState) :-
+  wield(Key, State, NewState).
+num(n('W'), Key, State, NewState) :-
+  wear(Key, State, NewState).
+num(n(d), Key, State, NewState) :-
+  drop_item(Key, State, NewState).
+num(n(q), Key, State, NewState) :-
+  quaff(Key, State, NewState).
+num(n(e), Key, State, NewState) :-
+  eat(Key, State, NewState).
+num(a(_), Key, State, NewState) :-
+  not_recognised(Key, State, NewState).
+num(i(_), Key, State, NewState) :-
+  not_recognised(Key, State, NewState).
+num(o(_), Key, State, NewState) :-
+  not_recognised(Key, State, NewState).
+num(u(_), Key, State, NewState) :-
+  not_recognised(Key, State, NewState).
 
-%% prompt_direction(State, Key, NewState)
+%% prompt_direction(Key, State, NewState)
 %
 % Prompt for direction.
-prompt_direction(State, Key, NewState) :-
+prompt_direction(Key, State, NewState) :-
   arg(1, Key, K),
-  format(string(M), "~s: input a direction.", K),
-  state_set_message(State, M, NewState).
+  set_state_message("~s: input a direction.", K, State, NewState).
 
-%% prompt_numeric(State, Key, NewState)
+%% prompt_numeric(Key, State, NewState)
 %
 % Prompt for a number.
-prompt_numeric(State, Key, NewState) :-
+prompt_numeric(Key, State, NewState) :-
   arg(1, Key, K),
-  format(string(M), "~s: input a number (0 - 9).", K),
-  state_set_message(State, M, NewState).
+  set_state_message("~s: input a number (0 - 9).", K, State, NewState).
 
-%% cancel(State, Key, NewState)
+%% cancel(Key, State, NewState)
 %
 % Cancel multi-key sequence.
 % NB: unexpected keys will also interrupt the sequence
 % so this is a bit redundant.
-cancel(State, _, NewState) :-
-  recap_reset(State, S),
-  state_set_message(S, "Command cancelled.", NewState).
+cancel(_, State, NewState) :-
+  set_state_recap_reset(State, S),
+  set_state_message("Command cancelled.", S, NewState).
 
-%% nowt(State, Key, NewState)
+%% nowt(Key, State, NewState)
 %
 % Do nothing!
-nowt(State, _, State).
+nowt(_, State, State).
 
 %% dispatch(Key, Goal)
 %

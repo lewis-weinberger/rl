@@ -1,6 +1,7 @@
 %% items.pl
 %
 % Predicates for creating and interacting with items
+
 :- module(items, [
   spawn_items/2,
   items_set/5,

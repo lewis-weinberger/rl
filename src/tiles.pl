@@ -1,6 +1,7 @@
 %% tiles.pl
 %
 % Tiles representing game objects.
+
 :- module(tiles, [
   tile_code/2,
   blocks/1

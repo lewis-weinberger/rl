@@ -1,6 +1,7 @@
 %% map.pl
 %
 % Predicates for creating and interacting with maps.
+
 :- module(map, [
   generate_map/1,
   level_1/1,

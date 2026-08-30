@@ -1,146 +1,216 @@
 %% state.pl
 %
-% Predicates to encapsulate the game state:
-%   state(Command, Mesage, Player, Map, Entities)
+% Predicates to create and query the game state.
+
 :- module(state, [
   initial_state/1,
-  state_set_command/3,
-  state_get_command/2,
-  state_set_message/3,
-  state_get_message/2,
-  state_get_messages/2,
-  state_set_player/3,
-  state_get_player/2,
-  state_set_map/3,
-  state_get_map/2,
-  state_set_entities/3,
-  state_get_entities/2,
-  state_set_items/3,
-  state_get_items/2,
-  state_set_level/3,
-  state_get_level/2,
-  state_set_recap/3,
-  state_get_recap/2,
-  recap_get/5
+
+  % automatically defined by state record
+  set_state_fields/3,
+  state_data/3,
+
+  % derived from state record relating to message
+  set_state_message/3,
+  set_state_message/4,
+  state_message/2,
+
+  % derived from state record relating to level
+  set_state_level_fields/3,
+  state_level_data/3,
+  set_state_level_xy/6,
+  remove_state_level_xy/6,
+  state_level_xy/5,
+  set_state_level_n/3,
+
+  % derived from state record relating to player
+  set_state_player_fields/3,
+  state_player_data/3,
+  state_player_xy/3,
+
+  % automatically defined by recap record
+  set_recap_fields/3,
+  recap_data/3,
+
+  % derived from state record relating to recap
+  set_state_recap_fields/3,
+  state_recap_data/3,
+  set_state_recap_next/3,
+  set_state_recap_reset/2
 ]).
+:- use_module(library(record)).
 :- use_module(level).
 :- use_module(player).
 :- use_module(utils).
 
+% Define the game state as a record to automatically
+% create getters and setters
+:- record state(
+  command:compound,       % last command entered
+  messages:list(string),  % log of messages
+  player:compound,        % player's current state
+  level:compound,         % current level
+  levels=list(compound),  % list of all generated levels
+  effects=list(compound), % list of active effects
+  recap=compound          % recap for displaying pages of text
+).
+
+% A recap can be used to display pages of text
+:- record recap(
+  active:boolean=false,   % whether the recap is in use
+  n:nonneg=0,             % page number to be displayed
+  page:list(string)=[],   % page of text to display
+  corpus:list(string)=[]  % all pages of text
+).
+
 %% initial_state(-State)
 %
 % Generate the initial game state
-initial_state(state(Last, Message, Player, Level, Levels, Recap)) :-
-  Last = u(null),
-  Message = ["Welcome to RL (name tbd)!"],
-  generate_levels(Levels),
-  nth1(1, Levels, Level),
-  spawn_player(Player),
-  recap_get(false, 0, [], [], Recap).
+initial_state(State) :-
+  spawn_player(P),
+  generate_levels(LS),
+  nth1(1, LS, L),
+  default_recap(R),
+  make_state(
+    [
+      command(u(null)),
+      messages(["Welcome to RL (name tbd)!"]),
+      player(P),
+      level(L),
+      levels(LS),
+      effects([]),
+      recap(R)
+    ],
+    State
+  ).
 
-%% state_set_command(+State, +Command, -NewState)
+%% set_state_message(+M, +State, -NewState)
 %
-% Update last command
-state_set_command(state(_, S, P, L, LS, R), C, state(C, S, P, L, LS, R)).
+% Update log with new message
+set_state_message(H, State, NewState) :-
+  state_data(messages, State, T),
+  set_state_fields([messages([H|T])], State, NewState).
 
-%% state_get_command(+State, -Command)
+%% set_state_message(+Format, +Arguments, +State, -NewState)
 %
-% Retrieve last command
-state_get_command(State, C) :-
-  arg(1, State, C).
+% Update log with new message
+set_state_message(Format, Arguments, State, NewState) :-
+  state_data(messages, State, T),
+  format(string(H), Format, Arguments),
+  set_state_fields([messages([H|T])], State, NewState).
 
-%% state_set_message(+State, +Message, -NewState) %
-% Update message log
-state_set_message(state(C, T, P, L, LS, R), H, state(C, [H|T], P, L, LS, R)).
-
-%% state_get_message(+State, -Message)
+%% state_message(+State, -M)
 %
-% Retrieve last message from log
-state_get_message(State, S) :-
-  arg(2, State, [S|_]).
+% Query the latest message from the log
+state_message(State, H) :-
+  state_data(messages, State, [H|_]).
 
-%% state_get_messages(+State, -Messages)
+%% set_state_level_field(+Fields, +State, -NewState)
 %
-% Retrieve entire message log
-state_get_messages(State, S) :-
-  arg(2, State, S).
+%  Update the fields of the current level
+set_state_level_fields(Fields, State, NewState) :-
+  state_data(level, State, Level),
+  set_level_fields(Fields, Level, NewLevel),
+  set_state_fields([level(NewLevel)], State, NewState).
 
-%% state_set_player(+State, +Player, -NewState)
+%% state_level_data(+Field, +State, -Value)
 %
-% Update player
-state_set_player(state(C, S, _, L, LS, R), P, state(C, S, P, L, LS, R)).
+% Query a field of the current level
+state_level_data(Field, State, Value) :-
+  state_data(level, State, Level),
+  level_data(Field, Level, Value).
 
-%% state_get_player(+State, -Player)
+%% set_state_level_xy(+Field, +X, +Y, +NewValue, +State, -NewState)
 %
-% Current player state
-state_get_player(State, P) :-
-  arg(3, State, P).
+% Update part of a level at coordinate X, Y
+set_state_level_xy(Field, X, Y, NewValue, State, NewState) :-
+  state_data(level, State, Level),
+  level_put(Field, X, Y, Level, NewValue, NewLevel),
+  set_state_fields([level(NewLevel)], State, NewState).
 
-%% state_set_map(+State, +Map, -NewState)
+%% state_level_xy(+Field, +State, +X, +Y, -Value)
 %
-% Update current level's Map
-state_set_map(state(C, S, P, L0, LS, R), M, state(C, S, P, L1, LS, R)) :-
-  level_set_map(L0, M, L1).
+% Query part of a level at coordinate X, Y
+state_level_xy(Field, State, X, Y, Value) :-
+  state_data(level, State, Level),
+  level_get(Field, X, Y, Level, Value).
 
-%% state_get_map(+State, -Map)
+%% remove_state_level_xy(+Field, +X, +Y, +Value, +State, -NewState)
 %
-% Get the current level's Map from State.
-state_get_map(State, M) :-
-  arg(4, State, L),
-  level_get_map(L, M).
+% Remove part of a level at coordinate X, Y
+remove_state_level_xy(Field, X, Y, Value, State, NewState) :-
+  state_data(level, State, Level),
+  level_remove(Field, X, Y, Level, Value, NewLevel),
+  set_state_fields([level(NewLevel)], State, NewState).
 
-%% state_set_entities(+State, +Entities, -NewState)
+%% set_state_level_n(+N, +State, -NewState)
 %
-% Update current level's Entities
-state_set_entities(state(C, S, P, L0, LS, R), E, state(C, S, P, L1, LS, R)) :-
-  level_set_entities(L0, E, L1).
+% Move to another level
+set_state_level_n(N, State, NewState) :-
+  state_data(level, State, Level),
+  state_data(levels, State, Levels),
+  level_data(n, Level, N0),
+  replace_nth1(N0, Levels, Level, NewLevels),
+  nth1(N, NewLevels, NewLevel),
+  set_state_fields([level(NewLevel), levels(NewLevels)], State, NewState).
 
-%% state_get_entities(+State, -Entities)
+%% set_state_player_fields(+Fields, +State, -NewState)
 %
-% Get the current level's Entities from State.
-state_get_entities(State, E) :-
-  arg(4, State, L),
-  level_get_entities(L, E).
+% Update the fields of the player
+set_state_player_fields(Fields, State, NewState) :-
+  state_data(player, State, Player),
+  set_player_fields(Fields, Player, NewPlayer),
+  set_state_fields([player(NewPlayer)], State, NewState).
 
-%% state_set_items(+State, +Items, -NewState)
+%% state_player_data(+Field, +State, -Value)
 %
-% Update current level's Items
-state_set_items(state(C, S, P, L0, LS, R), I, state(C, S, P, L1, LS, R)) :-
-  level_set_items(L0, I, L1).
+% Query a field of the player
+state_player_data(Field, State, Value) :-
+  state_data(player, State, Player),
+  player_data(Field, Player, Value).
 
-%% state_get_items(+State, -Items)
+%% state_player_xy(+State, -X, -Y)
 %
-% Get the current level's Items from State.
-state_get_items(State, I) :-
-  arg(4, State, L),
-  level_get_items(L, I).
+% Query the player's current coordinates X, Y
+state_player_xy(State, X, Y) :-
+  state_player_data(x, State, X),
+  state_player_data(y, State, Y).
 
-%% state_set_level(+State, +N, -NewState)
+%% set_state_recap_fields(+Fields, +State, -NewState)
 %
-% Update the current level
-state_set_level(state(C, S, P, L0, LS0, R), N, state(C, S, P, L1, LS1, R)) :-
-  level_get_n(L0, N0),
-  replace_nth1(N0, LS0, L0, LS1),
-  nth1(N, LS1, L1).
+% Update fields of the recap
+set_state_recap_fields(Fields, State, NewState) :-
+  state_data(recap, State, Recap),
+  set_recap_fields(Fields, Recap, NewRecap),
+  set_state_fields([recap(NewRecap)], State, NewState).
 
-%% state_get_level(+State, -N)
+%% state_recap_data(+Field, +State, -Value)
 %
-% Get the current level number
-state_get_level(state(_, _, _, L, _, _), N) :-
-  level_get_n(L, N).
+% Query a field of the recap
+state_recap_data(Field, State, Value) :-
+  state_data(recap, State, Recap),
+  recap_data(Field, Recap, Value).
 
-%% state_set_recap(+State, +Recap, -NewState)
+%% set_state_recap_next(+Page, +State, -NewState)
 %
-% Update recap
-state_set_recap(state(C, S, P, L, LS, _), R, state(C, S, P, L, LS, R)).
+% Update recap with next page
+set_state_recap_next(Page, State, NewState) :-
+  state_recap_data(n, State, N0),
+  N is N0 + 1,
+  set_state_recap_fields([n(N), page(Page)], State, NewState).
 
-%% state_get_recap(+State, -Recap)
+%% set_state_recap_reset(+State, -NewState)
 %
-% Get recap from State.
-state_get_recap(State, R) :-
-  arg(6, State, R).
+% Reset the recap to a blank (inactive) state
+set_state_recap_reset(State, NewState) :-
+  default_recap(R),
+  set_state_fields([recap(R)], State, NewState).
 
-%% recap_get(?T, ?N, ?Page, ?Corpus, ?Recap)
-%
-% Get recap details or make new recap.
-recap_get(T, N, Page, Corpus, recap(T, N, Page, Corpus)).
+:- multifile user:portray/1.
+
+% simplify how the state is printed
+user:portray(state(C, [H|_], P, L, _, _, _)) :-
+  level_data(n, L, N),
+  format(
+    "state(~n  ~w,~n  ~w,~n  ~w,~n  Lv ~d,~n  ...,~n  ...,~n  ...~n)",
+    [C, H, P, N]
+  ).
