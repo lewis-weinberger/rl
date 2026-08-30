@@ -38,6 +38,7 @@
   set_state_recap_reset/2
 ]).
 :- use_module(library(record)).
+:- use_module(library(lists)).
 :- use_module(level).
 :- use_module(player).
 :- use_module(utils).
@@ -87,14 +88,16 @@ initial_state(State) :-
 %
 % Update log with new message
 set_state_message(H, State, NewState) :-
-  state_data(messages, State, T),
+  state_data(messages, State, T0),
+  delete(T0, "", T),
   set_state_fields([messages([H|T])], State, NewState).
 
 %% set_state_message(+Format, +Arguments, +State, -NewState)
 %
 % Update log with new message
 set_state_message(Format, Arguments, State, NewState) :-
-  state_data(messages, State, T),
+  state_data(messages, State, T0),
+  delete(T0, "", T),
   format(string(H), Format, Arguments),
   set_state_fields([messages([H|T])], State, NewState).
 

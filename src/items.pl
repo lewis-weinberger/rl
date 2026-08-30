@@ -15,7 +15,14 @@
 % Generate Items within Map.
 spawn_items(_, Items) :-
   %TODO randomly generate
-  list_to_assoc([4-2-potion(25)], Items).
+  list_to_assoc([
+    4-2-potion("Recover Health", 25, 0, 0),
+    27-3-potion("Recover Magic", 0, 25, 0),
+    35-6-potion("Gain Experience", 0, 0, 25),
+    36-8-potion("Damage Health", -25, 0, 0),
+    6-12-weapon("Iron Sword", 1, 10),
+    49-9-armour("Leather Armour", 50)
+  ], Items).
 
 %% items_set(+Items, +X, +Y, +Item, -NewItems)
 %
