@@ -1,12 +1,14 @@
-> rl: a logical roguelike
+# rl
+> a logical roguelike
 
-A dungeon crawling game implemented in
+A dungeon crawling game implemented in the logic programming language
 [Prolog](https://en.wikipedia.org/wiki/Prolog), inspired by
 [Rogue](https://en.wikipedia.org/wiki/Roguelike).
 
-You can play the game here: [TODO](https://lewis-weinberger.github.io/posts)
+> [!NOTE]
+> You can play the game here: [TODO](https://lewis-weinberger.github.io)
 
-# Usage
+## Usage
 
 The game is written for the [SWI-Prolog](https://www.swi-prolog.org/)
 implementation of Prolog.
@@ -14,9 +16,9 @@ It is intended to be played in the browser, however you can also test
 it from command line or at the Prolog prompt.
 
 > [!TIP]
-> The `?` command will print a list of possible commands.
+> In the game, the `?` command will print a list of possible commands.
 
-## Playing in the browser
+### Playing in the browser
 
 The game uses the WASM build of SWI-Prolog provided by
 [npm-swipl-wasm](https://github.com/SWI-Prolog/npm-swipl-wasm),
@@ -25,6 +27,7 @@ which can be installed as an NPM package. You will need to install
 to use this.
 
 ```sh
+# clone this repository
 git clone git@github.com:lewis-weinberger/rl.git
 cd rl
 
@@ -37,7 +40,7 @@ cd rl
 ./build.sh run
 ```
 
-## Playing from the command line
+### Playing from the command line
 
 There is a CLI version of the game, but it is a bit clunky as it has mostly
 been used for debugging. It needs
@@ -45,6 +48,7 @@ been used for debugging. It needs
 (however Node.js is not required).
 
 ```sh
+# clone this repository
 git clone git@github.com:lewis-weinberger/rl.git
 cd rl
 
@@ -60,14 +64,15 @@ prompt you can type commands:
 ```
 
 > [!TIP]
-> The command `Q` will exit the game.
+> In the game, the command `Q` will exit the game (without saving).
 
-## Playing from the Prolog prompt
+### Playing from the Prolog prompt
 
 To take full advantage of the relational nature of Prolog, you can also query
 the game's predicates at the prompt. For example:
 
 ```sh
+# clone this repository
 git clone git@github.com:lewis-weinberger/rl.git
 cd rl
 
@@ -81,29 +86,32 @@ swipl src/cli.pl
 
 ?- state:initial_state(S), helpers:can_move(S, X, Y).
 
-S = ...,
+S = state(...),
 X = Y, Y = 1 ;
 
-S = ...,
+S = state(...),
 X = 1, Y = 2 ;
 
-S = ...,
+S = state(...),
 X = 1, Y = 3 ;
 
-S = ...,
+S = state(...),
 X = 2, Y = 1 ;
 
 etc.
 ```
 
-# AI Disclaimer
+## Disclaimer
 
 > [!NOTE]
-> Whilst the source code for this project has *not* been written by AI agents
-> (the mistakes are all human!), large language models (LLMs) have occasionally
-> been used to help troubleshoot and identify the origin of bugs. These models
-> are accessed via free-tier chatbots (ChatGPT, Gemini, GitHub Copilot, etc.).
+> Whilst the source code for this project has **not** been written by AI agents
+> (*the mistakes are all human!*), large language models (LLMs) have
+> occasionally been employed to help troubleshoot errors.
+>
+> The models were accessed via free-tier chatbots (ChatGPT, Gemini,
+> GitHub Copilot, etc.) and asked to identify bugs in problematic predicate(s).
+> They were *sometimes* able to find where the code needed improving.
 
-# License
+## License
 
 [ISC](./LICENSE)
