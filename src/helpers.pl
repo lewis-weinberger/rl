@@ -6,8 +6,9 @@
   at/4,
   can_move_t/4,
   can_pick_up_t/4,
-  choose/4,
+  choose_t/5,
   direction/5,
+  do_drop_item/3,
   do_move/4,
   go_down/2,
   page/3,
@@ -175,16 +176,30 @@ go_down(State, NewState) :-
 page(N, Start, 23) :-
   Start is N * 23.
 
-%% choose(+N, -Item, +State, -NewState
+%% choose_t(+N, -Item, +State, -NewState, T)
 %
 % Choose an item from the player's inventory
 % (removing it in the process)
-choose(N, Item, State, NewState) :-
+choose_t(N, Item, State, NewState, T) :-
   state_player_data(inventory, State, Inventory),
   length(Inventory, L),
   (  N < L
   -> nth0(N, Inventory, Item, NewInventory),
-     set_state_player_fields([inventory(NewInventory)], State, NewState)
-  ;  set_state_message("Not a valid selection!", State, NewState),
-     Item = empty
+     set_state_player_fields([inventory(NewInventory)], State, NewState),
+     T = true
+  ;  T = false
   ).
+
+%% do_drop_item(Item, State, NewState)
+%
+% Drop the item at the player's current coordinates
+do_drop_item(Item, State, NewState) :-
+  Item =.. [Type, Name|_],
+  set_state_message(
+    "Dropped '~s' (~a) from inventory.",
+    [Name, Type],
+    State,
+    S
+  ),
+  state_player_xy(S, X, Y),
+  set_state_level_xy(items, X, Y, Item, S, NewState).
