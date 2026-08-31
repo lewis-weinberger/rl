@@ -114,7 +114,7 @@ dispatch(d(_), prompt_direction).
 dispatch(o(escape), cancel).
 dispatch(o('?'), help).
 dispatch(o(m), messages).
-dispatch(o('i'), inventory).
+dispatch(o(i), inventory).
 dispatch(o('>'), down).
 dispatch(o('<'), up).
 dispatch(o('.'), rest).

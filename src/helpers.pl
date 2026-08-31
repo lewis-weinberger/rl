@@ -6,6 +6,10 @@
   at/4,
   can_move_t/4,
   can_pick_up_t/4,
+  direction/5,
+  do_move/4,
+  go_down/2,
+  page/3,
   pick_up/4,
   show_inventory/3,
   standing_on_t/3,
@@ -49,6 +53,31 @@ can_move(State, X, Y) :-
   adjacent(PX, PY, X, Y, 1),
   topmost_at(State, X, Y, C),
   \+ blocks(C).
+
+%% direction(Key, X0, Y0, X, Y)
+%
+% Find adjacent coordinates in Key direction.
+direction(up, X0, Y0, X0, Y) :-
+  Y is Y0 - 1.
+direction(down, X0, Y0, X0, Y) :-
+  Y is Y0 + 1.
+direction(right, X0, Y0, X, Y0) :-
+  X is X0 + 1.
+direction(left, X0, Y0, X, Y0) :-
+  X is X0 - 1.
+
+%% do_move(X, Y, State, NewState)
+%
+% Move the player.
+do_move(X, Y, State, NewState) :-
+  set_state_player_fields([x(X), y(Y)], State, S0),
+  if_(
+    can_pick_up_t(S0, X, Y),
+    pick_up(X, Y, S0, NewState),
+    set_state_message("", S0, NewState)
+  ).
+
+
 
 %% can_move_t(+State, +X, +Y, -T)
 %
@@ -129,3 +158,18 @@ item_to_string(N0, Item, String, N) :-
   Item =.. [Type, Name|_],
   N is N0 + 1,
   format(string(String), "~d) ~s [~a]", [N0, Name, Type]).
+
+%% go_down(State, NewState)
+%
+% Move down a staircase.
+go_down(State, NewState) :-
+  state_level_data(n, State, N0),
+  N is N0 + 1,
+  set_state_level_n(N, State, S),
+  set_state_message("Moved down to level ~d", N, S, NewState).
+
+%% page(+N, -Start, -Next)
+%
+% A "page" has space for 23 lines of text
+page(N, Start, 23) :-
+  Start is N * 23.
