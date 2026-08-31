@@ -15,7 +15,7 @@
 % Game entry point
 main :-
   initial_state(State),
-  game_loop(State, web:update_pre, web:read_keypress, web:quit).
+  game_loop(true, State, web:update_pre, web:read_keypress, web:quit).
 
 %% quit(+State)
 %

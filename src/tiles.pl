@@ -3,8 +3,9 @@
 % Tiles representing game objects.
 
 :- module(tiles, [
-  tile_code/2,
-  blocks/1
+  blocks/1,
+  colourise/2,
+  tile_code/2
 ]).
 
 %% tile_code(?Tile, ?Code)
@@ -37,3 +38,40 @@ blocks(hostile(_)).
 blocks(empty).
 blocks(vwall).
 blocks(hwall).
+
+%% colourise(String, NewString)
+%
+% Style certain characters with colour for the web version.
+% NB: this is the lazy approach that modifies the view after
+% the fact. A more efficient approach would be to do this when
+% the view is constructed
+colourise(String, NewString) :-
+  replacements(List),
+  web_re_replace(List, String, NewString).
+
+%% web_re_replace
+%
+% Regex replacements to add colour for the web version
+web_re_replace([], String, String).
+web_re_replace([Pattern-With|T], String, Final) :-
+  re_replace(Pattern/g, With, String, NewString),
+  web_re_replace(T, NewString, Final).
+
+%% replacements(List)
+%
+% Regex patterns and replacements for each colour
+% NB: this is a bit of a hack using intermediate placeholders
+% to avoid subsequent replacements overwriting previous changes.
+% It would be better to do all the replacements simultaneously!
+replacements(List) :-
+  List = [
+    "(\\[|\\)|!|\\?|=|/|&)"-"\u00c0\\1\u00c4", % items
+    "([a-zA-Z])"-"\u00c1\\1\u00c4",            % enemies
+    "(\\.|\\||-|#)"-"\u00c2\\1\u00c4",         % static terrain
+    "(\\+|>|<)"-"\u00c3\\1\u00c4",             % mobile terrain
+    "\u00c0"-"<span style=\"color:orange\">",
+    "\u00c1"-"<span style=\"color:red\">",
+    "\u00c2"-"<span style=\"color:grey\">",
+    "\u00c3"-"<span style=\"color:magenta\">",
+    "\u00c4"-"</span>"
+  ].

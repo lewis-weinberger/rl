@@ -3,7 +3,7 @@
 % Create a view of the current game state.
 
 :- module(view, [
-  render/2
+  render/3
 ]).
 :- use_module(state).
 :- use_module(player).
@@ -65,11 +65,11 @@ view_codes(State, X0, X1, Y0, Y1, X, Y, A-C) :-
 %% render(+State, +View)
 %
 % Call the View goal to render the game state
-render(State, View) :-
+render(Colourise, State, View) :-
   if_(
     state_recap_data(active, State),
     view_recap(State, String),
-    view_game(State, String)
+    view_game(Colourise, State, String)
   ),
   call(View, String).
 
@@ -89,8 +89,9 @@ view_recap(State, String) :-
 %   - last message from the log
 %   - map
 %   - player status
-view_game(State, String) :-
+view_game(Colourise, State, String) :-
   view_message(State, X),
-  view_map(State, Y),
+  view_map(State, Y0),
+  if_(Colourise = true, colourise(Y0, Y), Y = Y0),
   view_status(State, Z),
   atomics_to_string([X, Y, Z], String).

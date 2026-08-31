@@ -22,7 +22,7 @@ user:term_expansion((Head :- OldBody), (Head :- NewBody)) :-
 % Game entry point
 main :-
   initial_state(State),
-  game_loop(State, write, cli:read_keypress, cli:quit).
+  game_loop(false, State, write, cli:read_keypress, cli:quit).
 
 %% quit(+State)
 %
