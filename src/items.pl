@@ -34,7 +34,7 @@ items_set(Items, X, Y, Item, NewItems) :-
 %
 % Remove item at coordinate X, Y
 items_remove(Items, X, Y, Item, NewItems) :-
-  del_assoc(X-Y, Items, Item, NewItems).
+  once(del_assoc(X-Y, Items, Item, NewItems)).
 
 %% items_at(+Items, ?X, ?Y, ?Item)
 %

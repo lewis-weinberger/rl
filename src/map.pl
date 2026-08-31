@@ -6,6 +6,8 @@
   generate_map/1,
   level_1/1,
   level_20/1,
+  map_set/5,
+  map_remove/5,
   map_at/4
 ]).
 :- use_module(library(assoc)).
@@ -80,6 +82,18 @@ mapcodes_to_pairs([H|T], X, Y, A-C) :-
   A = [X-Y-Tile|B],
   XX is X + 1,
   mapcodes_to_pairs(T, XX, Y, B-C).
+
+%% map_set(+Items, +X, +Y, +Tile, -NewItems)
+%
+% Update Tile at coordinate X, Y
+map_set(Map, X, Y, Tile, NewMap) :-
+  put_assoc(X-Y, Map, Tile, NewMap).
+
+%% map_remove(+Map, +X, +Y, -Tile, -NewMap)
+%
+% Remove Tile at coordinate X, Y
+map_remove(Map, X, Y, Tile, NewMap) :-
+  once(del_assoc(X-Y, Map, Tile, NewMap)).
 
 %% map_at(+Map, ?X, ?Y, ?Tile)
 %

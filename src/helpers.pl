@@ -7,6 +7,7 @@
   can_move_t/4,
   can_pick_up_t/4,
   pick_up/4,
+  show_inventory/3,
   standing_on_t/3,
   topmost_at/4
 ]).
@@ -104,3 +105,27 @@ standing_on(State, Tile) :-
 % Reified standing_on/2
 standing_on_t(State, Tile, T) :-
   (standing_on(State, Tile) -> T = true; T = false).
+
+%% show_inventory(+Inventory, +State, -NewState)
+%
+% Display player's inventory.
+show_inventory(Inventory, State, NewState) :-
+  once(phrase(inventory_to_string(List, 0), Inventory)),
+  set_state_recap_fields([active(true), corpus(List)], State, NewState).
+
+%% inventory_to_string(N, Strings)
+%
+% Map the items in inventory into page of strings for recap
+inventory_to_string([], _) --> [].
+inventory_to_string([String|T], N0) -->
+  [Item],
+  { item_to_string(N0, Item, String, N) },
+  inventory_to_string(T, N).
+
+%% item_to_string
+%
+% Create a string representation of item N from inventory
+item_to_string(N0, Item, String, N) :-
+  Item =.. [Type, Name|_],
+  N is N0 + 1,
+  format(string(String), "~d) ~s [~a]", [N0, Name, Type]).

@@ -125,33 +125,15 @@ help(_, State, NewState) :-
 
 %% inventory(Key, State, NewState)
 %
-% Display player's inventory.
+% Try to display player's inventory.
 inventory(_, State, NewState) :-
   state_player_data(inventory, State, I),
   length(I, L),
   (  L > 0
-  -> phrase(inventory_to_string(0, List), I),
-     set_state_recap_fields([active(true), corpus(List)], State, S),
+  -> show_inventory(I, State, S),
      more(_, S, NewState)
   ;  set_state_message("Inventory empty!", State, NewState)
   ).
-
-%% inventory_to_string(N, Strings)
-%
-% Map the items in inventory into page of strings for recap
-inventory_to_string(N0, [String|T]) -->
-  [Item],
-  { item_to_string(N0, Item, String, N) },
-  inventory_to_string(N, T).
-inventory_to_string(_, []) --> [].
-
-%% item_to_string
-%
-% Create a string representation of item N from inventory
-item_to_string(N0, Item, String, N) :-
-  Item =.. [Type, Name|_],
-  N is N0 + 1,
-  format(string(String), "~d) ~s [~a]", [N0, Name, Type]).
 
 %% messages(Key, State, NewState)
 %

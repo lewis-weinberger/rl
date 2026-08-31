@@ -34,7 +34,7 @@ entities_set(Entities, X, Y, Entity, NewEntities) :-
 %
 % Remove entity at coordinate X, Y
 entities_remove(Entities, X, Y, Entity, NewEntities) :-
-  del_assoc(X-Y, Entities, Entity, NewEntities).
+  once(del_assoc(X-Y, Entities, Entity, NewEntities)).
 
 %% entities_at(+Entities, ?X, ?Y, ?Entity)
 %
