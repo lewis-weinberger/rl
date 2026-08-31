@@ -1,6 +1,8 @@
 # rl
 > a logical roguelike
 
+![Screenshot](screenshot.png)
+
 A dungeon crawling game implemented in the logic programming language
 [Prolog](https://en.wikipedia.org/wiki/Prolog), inspired by
 [Rogue](https://en.wikipedia.org/wiki/Roguelike).
