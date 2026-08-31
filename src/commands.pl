@@ -77,8 +77,18 @@ wear(_, State, NewState) :-
 %% drop_item(Key, State, NewState)
 %
 % Drop an item from the inventory.
-drop_item(_, State, NewState) :-
-  todo(n(d), State, NewState).
+drop_item(i(N), State, NewState) :-
+  choose(N, Item, State, S0),
+  if_(
+    Item = empty,
+    NewState = S0,
+    (
+      functor(Item, F, _),
+      set_state_message("Dropped ~a from inventory.", F, S0, S1),
+      state_player_xy(S1, X, Y),
+      set_state_level_xy(items, X, Y, Item, S1, NewState)
+    )
+  ).
 
 %% quaff(Key, State, NewState)
 %

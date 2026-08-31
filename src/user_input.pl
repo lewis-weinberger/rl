@@ -20,7 +20,7 @@ handle_input(Key, State, NewState) :-
 % Status message for unknown input Key.
 not_recognised(Key, State, NewState) :-
   arg(1, Key, K),
-  set_state_message("Command ~s not recognised.", K, State, NewState).
+  set_state_message("Command ~w not recognised.", K, State, NewState).
 
 %% previous_direction(Key, State, NewState)
 %

@@ -6,6 +6,7 @@
   at/4,
   can_move_t/4,
   can_pick_up_t/4,
+  choose/4,
   direction/5,
   do_move/4,
   go_down/2,
@@ -173,3 +174,17 @@ go_down(State, NewState) :-
 % A "page" has space for 23 lines of text
 page(N, Start, 23) :-
   Start is N * 23.
+
+%% choose(+N, -Item, +State, -NewState
+%
+% Choose an item from the player's inventory
+% (removing it in the process)
+choose(N, Item, State, NewState) :-
+  state_player_data(inventory, State, Inventory),
+  length(Inventory, L),
+  (  N < L
+  -> nth0(N, Inventory, Item, NewInventory),
+     set_state_player_fields([inventory(NewInventory)], State, NewState)
+  ;  set_state_message("Not a valid selection!", State, NewState),
+     Item = empty
+  ).
