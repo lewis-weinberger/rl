@@ -54,8 +54,7 @@ view_codes(State, X0, X1, Y0, Y1, X, Y, A-C) :-
   -> ( Y == Y1 -> A = B ; A = [10|B] ),
      YY is Y + 1,
      view_codes(State, X0, X1, Y0, Y1, X0, YY, B-C)
-  ;  topmost_at(State, X, Y, T), % within row
-     functor(T, Tile, _),
+  ;  topmost_at(State, X, Y, Tile), % within row
      tile_code(Tile, Code),
      A = [Code|B],
      XX is X + 1,

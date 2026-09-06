@@ -50,6 +50,7 @@ key("Escape", o(escape)).
 key("Shift", o(shift)).
 key("Control", o(ctrl)).
 key("Alt", o(alt)).
+key("Meta", o(alt)).
 key("?", o('?')).
 key("m", o(m)).
 key("i", o(i)). 

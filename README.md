@@ -112,7 +112,8 @@ etc.
 >
 > The models were accessed via free-tier chatbots (ChatGPT, Gemini,
 > GitHub Copilot, etc.) and asked to identify bugs in problematic predicate(s).
-> They were *sometimes* able to find where the code needed improving.
+> They were *sometimes* able to find the issue(s) but a human always wrote the
+> fixes.
 
 ## License
 

@@ -7,9 +7,23 @@
   spawn_entities/2,
   entities_set/5,
   entities_remove/5,
-  entities_at/4
+  entities_at/4,
+
+  % defined automatically by entity record
+  set_entity_fields/3,
+  entity_data/3
 ]).
+
+:- use_module(library(record)).
 :- use_module(library(assoc)).
+:- use_module(character).
+
+:- record entity(
+  name:atom,
+  treasure:list,
+  flags:list,
+  character:compound
+).
 
 %% handle_entities(+State, -NewState).
 %
@@ -20,9 +34,11 @@ handle_entities(State, State).
 %% spawn_entities(+Map, -Entities).
 %
 % Randomly generate non-player Entities within Map.
+% TODO randomly generate
 spawn_entities(_, Entities) :-
-  %TODO randomly generate
-  list_to_assoc([3-4-hostile(todo)], Entities).
+  default_character(C),
+  make_entity([name(imp), treasure([]), flags([greedy]), character(C)], E),
+  list_to_assoc([3-4-E], Entities).
 
 %% entities_set(+Entities, +X, +Y, +Entity, -NewEntities)
 %
