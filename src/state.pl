@@ -26,6 +26,8 @@
   set_state_player_fields/3,
   state_player_data/3,
   state_player_xy/3,
+  set_state_pc_fields/3,
+  state_pc_data/3,
 
   % automatically defined by recap record
   set_recap_fields/3,
@@ -177,6 +179,21 @@ state_player_data(Field, State, Value) :-
 state_player_xy(State, X, Y) :-
   state_player_data(x, State, X),
   state_player_data(y, State, Y).
+
+%% set_state_pc_fields(+Fields, +State, -NewState)
+%
+% Set player's character fields
+set_state_pc_fields(Fields, State, NewState) :-
+  state_data(player, State, Player),
+  set_player_character_fields(Fields, Player, NewPlayer),
+  set_state_fields([player(NewPlayer)], State, NewState).
+
+%% state_pc_data(+Field, +State, -Value)
+%
+% Query the player's character Field
+state_pc_data(Field, State, Value) :-
+  state_data(player, State, Player),
+  player_character_data(Field, Player, Value).
 
 %% set_state_recap_fields(+Fields, +State, -NewState)
 %

@@ -20,7 +20,8 @@ spawn_items(_, Items) :-
     27-3-potion("Recover Magic", 0, 25, 0),
     35-6-potion("Gain Experience", 0, 0, 25),
     36-8-potion("Damage Health", -25, 0, 0),
-    6-12-weapon("Iron Sword", 1, 10),
+    %6-12-weapon("Iron Sword", 1, 10),
+    4-3-weapon("Iron Sword", 1, 10),
     49-9-armour("Leather Armour", 50)
   ], Items).
 

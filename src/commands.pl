@@ -65,14 +65,22 @@ throw_item(_, State, NewState) :-
 %% wield(Key, State, NewState)
 %
 % Equip a weapon.
-wield(_, State, NewState) :-
-  todo(n(w), State, NewState).
+wield(i(N), State, NewState) :-
+  if_(
+    choose_type_t(N, weapon, Item, State, S0),
+    wield_item(Item, S0, NewState),
+    set_state_message("~d not a valid selection!", N, State, NewState)
+  ).
 
 %% wear(Key, State, NewState)
 %
 % Equip armour.
-wear(_, State, NewState) :-
-  todo(n('W'), State, NewState).
+wear(i(N), State, NewState) :-
+  if_(
+    choose_type_t(N, armour, Item, State, S0),
+    wear_item(Item, S0, NewState),
+    set_state_message("~d not a valid selection!", N, State, NewState)
+  ).
 
 %% drop_item(Key, State, NewState)
 %
@@ -109,12 +117,8 @@ help(o('?'), State, NewState) :-
 % Try to display player's inventory.
 inventory(o(i), State, NewState) :-
   state_player_data(inventory, State, I),
-  length(I, L),
-  (  L > 0
-  -> show_inventory(I, State, S),
-     more(_, S, NewState)
-  ;  set_state_message("Inventory empty!", State, NewState)
-  ).
+  show_inventory(I, State, S),
+  more(_, S, NewState).
 
 %% messages(Key, State, NewState)
 %

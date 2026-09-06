@@ -26,7 +26,7 @@
   int:nonneg=5,
   wis:nonneg=5,
   char:nonneg=5,
-  weapon:compound=weapon("Fists", 1, 3),
+  weapon:compound=weapon("Stick", 1, 3),
   armour:compound=armour("Clothes", 5)
 ).
 

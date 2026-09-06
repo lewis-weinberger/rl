@@ -11,6 +11,7 @@
 
   % derived from player record
   player_get_info/2,
+  set_player_character_fields/3,
   player_character_data/3,
   player_status/2,
   player_ability/2
@@ -64,6 +65,14 @@ inventory_string(Player, String) :-
   length(I, L),
   if_(L = 1, S = "", S = "s"),
   format(string(String), "Inv: ~d item~s ($~d)", [L, S, G]).
+
+%% set_player_character_fields(+Fields, Player, NewPlayer)
+%
+% Update player's character Fields
+set_player_character_fields(Fields, Player, NewPlayer) :-
+  player_data(character, Player, C),
+  set_character_fields(Fields, C, NewC),
+  set_player_fields([character(NewC)], Player, NewPlayer).
 
 %% player_character_data(+Field, +Player, -Value)
 %
