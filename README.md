@@ -8,7 +8,7 @@ A dungeon crawling game implemented in the logic programming language
 [Rogue](https://en.wikipedia.org/wiki/Roguelike).
 
 > [!NOTE]
-> You can play the game here: [TODO](https://lewis-weinberger.github.io)
+> Currently under construction - the game is only partially implemented!
 
 ## Usage
 
