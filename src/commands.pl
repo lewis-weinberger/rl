@@ -37,6 +37,7 @@ move(a(Key), State, NewState) :-
     do_move(X, Y, State, NewState),
     set_state_message("That way is obstructed.", State, NewState)
   ).
+
 %% fmove(Key, State, NewState)
 %
 % Move in a direction until an obstacle
